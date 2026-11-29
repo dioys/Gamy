@@ -65,7 +65,7 @@ String _stepsText(List<double> xs, int first) {
 String _sub(int i) => '$i'.split('').map((c) => '₀₁₂₃₄₅₆₇₈₉'[int.parse(c)]).join();
 
 // ----- Newton-Raphson -----
-Map? _newton(int level) {
+Map? _newtonRaphson(int level) {
   final hint = _l("x₍ₙ₊₁₎ = xₙ − f(xₙ) / f'(xₙ)", "x₍ₙ₊₁₎ = xₙ − f(xₙ) / f'(xₙ)");
   if (level == 1) {
     final c = _randPoly(_in(2, 3), 6), d = _deriv(c), x0 = _r(_in(-4, 4)), slope = _at(d, x0);
@@ -151,7 +151,7 @@ Rat _lagrange(List<Rat> xs, List<Rat> ys, Rat x) {
   return sum;
 }
 
-String _table(List<Rat> xs, List<Rat> ys) => [for (var i = 0; i < xs.length; i++) 'f(${xs[i].show}) = ${ys[i].show}'].join(', ');
+String _points(List<Rat> xs, List<Rat> ys) => [for (var i = 0; i < xs.length; i++) 'f(${xs[i].show}) = ${ys[i].show}'].join(', ');
 
 Map? _interpolation(int level) {
   if (level == 1) {
@@ -159,7 +159,7 @@ Map? _interpolation(int level) {
     if (at.whole) return null;
     final xs = [_r(x0), _r(x0 + h)], ys = [_r(y0), _r(y1)], v = _lagrange(xs, ys, at);
     return {
-      'q': '${_table(xs, ys)}. ${_l('Estimate', 'Tantiyahin ang')} f(${_dec(_d(at), 1)}) ${_l('by linear interpolation', 'gamit ang linear interpolation')} ($_fourDp).',
+      'q': '${_points(xs, ys)}. ${_l('Estimate', 'Tantiyahin ang')} f(${_dec(_d(at), 1)}) ${_l('by linear interpolation', 'gamit ang linear interpolation')} ($_fourDp).',
       'answer': _dec(_d(v), 4),
       'hint': 'f(x) ≈ y₀ + (y₁ − y₀)(x − x₀) / (x₁ − x₀)',
       'why': '${ys[0].show} + (${(ys[1] - ys[0]).show})(${_dec(_d(at - xs[0]), 1)}) / $h = ${_dec(_d(v), 4)}',
@@ -175,7 +175,7 @@ Map? _interpolation(int level) {
     // Newton's divided difference f[x₀, x₁, x₂]
     final d01 = (ys[1] - ys[0]) / (xs[1] - xs[0]), d12 = (ys[2] - ys[1]) / (xs[2] - xs[1]), v = (d12 - d01) / (xs[2] - xs[0]);
     return {
-      'q': '${_table(xs.sublist(0, 3), ys.sublist(0, 3))}. ${_l('Find the divided difference', 'Hanapin ang divided difference')} f[x₀, x₁, x₂].',
+      'q': '${_points(xs.sublist(0, 3), ys.sublist(0, 3))}. ${_l('Find the divided difference', 'Hanapin ang divided difference')} f[x₀, x₁, x₂].',
       'answer': '$v',
       'hint': 'f[x₀, x₁] = (f₁ − f₀)/(x₁ − x₀); f[x₀, x₁, x₂] = (f[x₁, x₂] − f[x₀, x₁]) / (x₂ − x₀)',
       'why': 'f[x₀, x₁] = ${d01.show}, f[x₁, x₂] = ${d12.show}\nf[x₀, x₁, x₂] = (${d12.show} − ${_times(d01)}) / ${(xs[2] - xs[0]).show} = ${v.show}',
@@ -186,7 +186,7 @@ Map? _interpolation(int level) {
   if (xs.contains(at)) return null;
   final v = _lagrange(xs, ys, at);
   return {
-    'q': '${_table(xs, ys)}. ${_l('Use the Lagrange interpolating polynomial to estimate', 'Gamitin ang Lagrange interpolating polynomial para tantiyahin ang')} f(${_dec(_d(at), 1)}) ($_fourDp).',
+    'q': '${_points(xs, ys)}. ${_l('Use the Lagrange interpolating polynomial to estimate', 'Gamitin ang Lagrange interpolating polynomial para tantiyahin ang')} f(${_dec(_d(at), 1)}) ($_fourDp).',
     'answer': _dec(_d(v), 4),
     'hint': _l('P(x) = Σ yᵢ · Lᵢ(x), with Lᵢ(x) = Π (x − xⱼ)/(xᵢ − xⱼ) over j ≠ i.', 'P(x) = Σ yᵢ · Lᵢ(x), kung saan Lᵢ(x) = Π (x − xⱼ)/(xᵢ − xⱼ) sa j ≠ i.'),
     'why': [

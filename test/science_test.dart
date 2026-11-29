@@ -141,7 +141,9 @@ void main() {
       final q = m['q'] as String;
       if (!q.contains('component')) continue;
       final n = _nums(q), a = n[1] * pi / 180;
-      expect(_num(m['answer']), _near(q.contains('crosswind') ? n[0] * sin(a) : n[0] * cos(a)), reason: q);
+      // Rounded to 1 decimal place, so up to 0.05 off (Nov 29: 10 knots at 84° is 1.045, answer 1.0).
+      final want = q.contains('crosswind') ? n[0] * sin(a) : n[0] * cos(a);
+      expect(_num(m['answer']), closeTo(want, max(want.abs() * .01, .051)), reason: q);
     }
     for (final m in _items('aeration', 1, 40)) {
       final q = m['q'] as String;

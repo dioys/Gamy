@@ -93,7 +93,7 @@ final Map<String, _Pack> _packs = {
   'matinverse': (find: r'inverse (?:of (?:a |the )?)?matri(?:x|ces)|invertible matri|matrix inverse|\badjugate\b|adjoint (?:of (?:a |the )?)?matrix', en: 'Inverse of a matrix', fil: 'Inverse ng matrix', wiki: 'Invertible matrix', make: _matInverse),
   'eigen': (find: r'eigen(?:values?|vectors?)|characteristic (?:equation|polynomial)', en: 'Eigenvalues', fil: 'Eigenvalues', wiki: 'Eigenvalues and eigenvectors', make: _eigen),
   // Numerical methods, part IV (Nov 29). The only packs a numerical methods module gets (see topicsIn).
-  'newtonraphson': (find: r"newton.raphson|newton'?s method", en: 'Newton-Raphson method', fil: 'Newton-Raphson method', wiki: "Newton's method", make: _newton),
+  'newtonraphson': (find: r"newton.raphson|newton'?s method", en: 'Newton-Raphson method', fil: 'Newton-Raphson method', wiki: "Newton's method", make: _newtonRaphson),
   'secant': (find: r'secant method', en: 'Secant method', fil: 'Secant method', wiki: 'Secant method', make: _secant),
   'interpolation': (find: r"lagrange (?:interpolat|polynomial)|divided differences?|linear interpolation|interpolating polynomials?|newton'?s (?:forward|backward) differences?", en: 'Interpolation', fil: 'Interpolation', wiki: 'Lagrange polynomial', make: _interpolation),
   'numint': (find: r"trapezoidal rule|simpson'?s (?:1/3 |3/8 )?rule|numerical integration", en: 'Trapezoidal and Simpson\'s rule', fil: 'Trapezoidal at Simpson\'s rule', wiki: "Simpson's rule", make: _numIntegration),
