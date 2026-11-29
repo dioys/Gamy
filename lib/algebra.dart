@@ -27,6 +27,9 @@ part 'numeric.dart';
 part 'civil.dart';
 part 'arch.dart';
 part 'discrete.dart';
+part 'econ.dart';
+part 'business.dart';
+part 'electric.dart';
 
 final _rng = Random();
 
@@ -138,6 +141,28 @@ final Map<String, _Pack> _packs = {
   'graphs': (find: r'graph theory|vertices and edges|degree of a vertex|handshak(?:e|ing) (?:lemma|theorem)|spanning trees?|planar graphs?|complete graphs?|bipartite', en: 'Graph theory', fil: 'Graph theory', wiki: 'Graph theory', make: _graphs),
   'recurrence': (find: r'recurrence relations?|recursive(?:ly)? defined|characteristic (?:equation|roots?) of (?:the |a )?recurrence|linear recurrences?', en: 'Recurrence relations', fil: 'Recurrence relations', wiki: 'Recurrence relation', make: _recurrence),
   'bintheorem': (find: r'binomial (?:theorem|expansion|coefficients?)|pascal.?s triangle', en: 'Binomial theorem', fil: 'Binomial theorem', wiki: 'Binomial theorem', make: _binomialTheorem),
+  // Engineering economy and business math (Nov 30)
+  'timevalue': (find: r'effective (?:annual )?(?:interest )?rates?|nominal (?:interest )?rates?|present worth|future worth|time value of money|continuous(?:ly)? compound|engineering economy', en: 'Time value of money', fil: 'Time value of money', wiki: 'Time value of money', make: _timeValue),
+  'annuity': (find: r'annuit(?:y|ies)|sinking funds?|amorti[sz]ation|loan payments?|monthly (?:amortization|payments?)', en: 'Annuities and loans', fil: 'Annuities at loans', wiki: 'Annuity', make: _annuity),
+  'depreciation': (find: r'depreciation|book value|salvage value|declining balance|sum.of.(?:the.)?years', en: 'Depreciation', fil: 'Depreciation', wiki: 'Depreciation', make: _depreciation),
+  'breakeven': (find: r'break.?even|fixed costs?|variable costs?|contribution margin|cost.volume.profit|margin of safety', en: 'Break-even analysis', fil: 'Break-even analysis', wiki: 'Break-even (economics)', make: _breakEven),
+  'bizpercent': (find: r'mark.?ups?|mark.?downs?|trade discounts?|cash discounts?|\bcommissions?\b|value.added tax|\bVAT\b|successive discounts?|chain discounts?', en: 'Business percentages', fil: 'Business percentages', wiki: 'Markup (business)', make: _bizPercent),
+  // Accounting (Nov 30)
+  'acctequation': (find: r"accounting equation|owner'?s equity|assets\s*=\s*liabilities|statement of (?:owner'?s )?equity|drawings|withdrawals by the owner", en: 'The accounting equation', fil: 'Ang accounting equation', wiki: 'Accounting equation', make: _acctEquation),
+  'ratios': (find: r'financial ratios?|current ratio|quick ratio|acid.test|debt ratio|return on assets|profit margin|inventory turnover|receivable turnover|collection period', en: 'Financial ratios', fil: 'Financial ratios', wiki: 'Financial ratio', make: _ratios),
+  'incomestmt': (find: r'income statement|statement of (?:comprehensive )?income|gross profit|cost of goods sold|cost of sales|net sales|sales returns', en: 'The income statement', fil: 'Ang income statement', wiki: 'Income statement', make: _incomeStatement),
+  'inventory': (find: r'\bFIFO\b|\bLIFO\b|first.in,? first.out|weighted average (?:cost|method)|inventory (?:costing|valuation|methods?)|ending inventory', en: 'Inventory costing', fil: 'Inventory costing', wiki: 'FIFO and LIFO accounting', make: _inventory),
+  'partnership': (find: r'partnerships?|division of (?:profits?|net income)|profit.and.loss ratio|interest on capital|partners?.? (?:capital|salaries)', en: 'Partnership profit sharing', fil: 'Partnership profit sharing', wiki: 'Partnership accounting', make: _partnership),
+  // Economics (Nov 30)
+  'elasticity': (find: r'elasticity|elastic demand|inelastic|midpoint (?:method|formula)|arc elasticity', en: 'Elasticity', fil: 'Elasticity', wiki: 'Price elasticity of demand', make: _elasticity),
+  'equilibrium': (find: r'market equilibrium|equilibrium (?:price|quantity)|supply and demand|demand (?:function|equation|curve)|price (?:ceiling|floor)|consumer surplus|producer surplus', en: 'Supply, demand and equilibrium', fil: 'Supply, demand at equilibrium', wiki: 'Economic equilibrium', make: _equilibrium),
+  'macro': (find: r'\bGDP\b|gross domestic product|inflation rate|consumer price index|\bCPI\b|unemployment rate|labor force|real wages?|GDP deflator', en: 'GDP, inflation and unemployment', fil: 'GDP, inflation at unemployment', wiki: 'Gross domestic product', make: _macro),
+  // Circuits and electronics (Nov 30)
+  'kirchhoff': (find: r"kirchhoff|\bKVL\b|\bKCL\b|mesh (?:analysis|currents?)|nodal analysis|voltage dividers?|current dividers?", en: "Kirchhoff's laws", fil: "Kirchhoff's laws", wiki: "Kirchhoff's circuit laws", make: _kirchhoff),
+  'impedance': (find: r'impedance|reactance|\bRLC\b|resonan(?:ce|t) frequency|phasors?|alternating current', en: 'AC reactance and impedance', fil: 'AC reactance at impedance', wiki: 'Electrical impedance', make: _impedance),
+  'powerfactor': (find: r'power factor|apparent power|reactive power|\bkVAR\b|\bkVA\b|power triangle', en: 'Power factor', fil: 'Power factor', wiki: 'Power factor', make: _powerFactor),
+  'timeconstant': (find: r'time constants?|\bRC circuits?|\bRL circuits?|charging (?:of )?(?:a |the )?capacitors?|discharging (?:of )?(?:a |the )?capacitors?|transient response', en: 'RC and RL time constants', fil: 'RC at RL time constants', wiki: 'RC time constant', make: _timeConstant),
+  'transformer': (find: r'transformers? (?:turns|windings?|ratio|efficiency)|step.(?:up|down) transformers?|turns ratio|primary (?:winding|coil)|secondary (?:winding|coil)', en: 'Transformers', fil: 'Transformers', wiki: 'Transformer', make: _transformer),
   // Civil engineering (Nov 29)
   'statics': (find: r'\bstatics\b|equilibrium of (?:forces|a rigid body|a particle)|support reactions?|reactions? at (?:the )?supports?|resultant (?:force|of (?:the |two |three )?forces)', en: 'Statics', fil: 'Statics', wiki: 'Statics', make: _statics),
   'stress': (find: r'strength of materials|mechanics of (?:materials|deformable bodies)|normal stress|axial (?:stress|load)|young.?s modulus|modulus of elasticity|thermal (?:stress|deformation)|stress.strain|(?:normal|axial|shear) strain', en: 'Stress and strain', fil: 'Stress at strain', wiki: 'Stress (mechanics)', make: _stress),
