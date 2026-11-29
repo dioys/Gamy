@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gamy/brain.dart';
 import 'package:gamy/chat.dart';
+import 'package:gamy/contact.dart';
 import 'package:gamy/main.dart';
 import 'package:gamy/quiz.dart';
 import 'package:gamy/rules.dart';
@@ -436,8 +437,8 @@ void main() {
       expect(find.textContaining('main circuit board'), findsWidgets);
       // Nov 22: without the brain he says how to get it (where to tap), once per chat.
       expect(find.textContaining(t('chat_needs_brain')), findsOneWidget);
-      // Nov 23: his reply can be reported (Google Play rule for AI-made content).
-      expect(find.byTooltip(t('report')), findsOneWidget);
+      // Nov 29: no Report button in the chat any more; it's in Settings > Report a problem.
+      expect(find.byTooltip(t('report')), findsNothing);
 
       // Not in any module, and tests have no internet: Gamy says it's not there and he can't look it up.
       await tester.enterText(find.byType(TextField), 'photosynthesis chlorophyll');
@@ -485,6 +486,34 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(t('search_note')), findsOneWidget);
       expect(find.text(t('brain_get')), findsOneWidget);
+      await close(tester);
+    });
+
+    testWidgets('Settings > Report a problem: pick a concern, or Others and write it (Nov 29)', (tester) async {
+      store.agree();
+      await tester.pumpWidget(const GamyApp());
+      await tester.pump();
+      await tester.tap(find.byIcon(Icons.settings));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text(t('report_problem')), 100);
+      await tester.tap(find.text(t('report_problem')));
+      await tester.pumpAndSettle();
+      for (final r in reportReasons) {
+        expect(find.text(t(r)), findsOneWidget);
+      }
+      FilledButton send() => tester.widget(find.widgetWithText(FilledButton, t('report_send')));
+      expect(send().onPressed, isNull, reason: 'nothing picked yet');
+      await tester.tap(find.text(t('rp_other')));
+      await tester.pump();
+      expect(send().onPressed, isNull, reason: 'Others needs their own words');
+      await tester.enterText(find.byType(TextField), 'The quiz timer is too fast');
+      await tester.pump();
+      expect(send().onPressed, isNotNull);
+      await tester.tap(find.text(t('rp_buttons')));
+      await tester.pump();
+      expect(send().onPressed, isNotNull, reason: 'the listed concerns need no words');
+      await tester.tap(find.text(t('cancel')));
+      await tester.pumpAndSettle();
       await close(tester);
     });
   });

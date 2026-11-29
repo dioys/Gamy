@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'account.dart';
 import 'brain.dart';
+import 'contact.dart';
 import 'paywall.dart';
 import 'store.dart';
 import 'terms.dart';
@@ -207,6 +208,13 @@ class Settings extends StatelessWidget {
                     : showPro(context,
                         '${t('uploads_left').replaceFirst('{used}', '${store.uploads}')}\n'
                         '${t('items_left').replaceFirst('{left}', '${store.itemsLeft}')}'),
+              ),
+              // Report a problem (Nov 29): buttons not working, a wrong answer, an offensive reply, or anything else.
+              ListTile(
+                leading: const Icon(Icons.flag_outlined),
+                title: Text(t('report_problem')),
+                subtitle: Text(t('report_problem_note')),
+                onTap: () => reportProblem(context),
               ),
               // One row for the version, the Terms and the open-source licenses. The licenses must stay
               // reachable somewhere (llama.cpp, Firebase, SQLite... require the credit); Flutter's About

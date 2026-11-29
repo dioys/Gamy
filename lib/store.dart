@@ -50,6 +50,8 @@ class Store extends ChangeNotifier {
     _db?.close();
     final db = _db = sqlite3.open('$dir/gamy.db');
     _upgrade(db, File('$dir/gamy.json'));
+    db.execute('CREATE TABLE IF NOT EXISTS seen (id INTEGER PRIMARY KEY, q TEXT UNIQUE)');
+    seen = {for (final r in db.select('SELECT q FROM seen')) r['q'] as String};
     final s = {for (final r in db.select('SELECT key, value FROM settings')) r['key'] as String: r['value'] as String?};
     lang = s['lang'] ?? 'en';
     dark = s['dark'] == 'true';
@@ -181,13 +183,27 @@ class Store extends ChangeNotifier {
     _save();
   }
 
+  // Problems this student already got (Nov 29, no repeats): Gamy makes new ones instead while he can.
+  // The newest 3,000 are kept, on this device only.
+  Set<String> seen = {};
+  void remember(Iterable<String> problems) {
+    seen.addAll(problems);
+    final db = _db;
+    if (db == null) return;
+    for (final q in problems) {
+      db.execute('INSERT OR IGNORE INTO seen (q) VALUES (?)', [q]);
+    }
+    db.execute('DELETE FROM seen WHERE id <= (SELECT MAX(id) - 3000 FROM seen)');
+  }
+
   // "Delete all my data": removes subjects, modules and scores, and asks for the terms again.
   // The free-plan counters stay, so deleting doesn't reset the free limits.
   void reset() {
-    for (final table in ['subjects', 'modules', 'scores', 'chunks']) {
+    for (final table in ['subjects', 'modules', 'scores', 'chunks', 'seen']) {
       _db!.execute('DELETE FROM $table');
     }
     subjects = [];
+    seen = {};
     agreedTo = null;
     _save();
   }
@@ -196,10 +212,11 @@ class Store extends ChangeNotifier {
   // lessons never mix. Nothing is deleted online. Settings and the free-plan counters stay.
   int fresh = 0; // goes up when the lessons are cleared, so Chat and Quiz start over (see main.dart)
   void clearLessons() {
-    for (final table in ['subjects', 'modules', 'scores', 'chunks']) {
+    for (final table in ['subjects', 'modules', 'scores', 'chunks', 'seen']) {
       _db!.execute('DELETE FROM $table');
     }
     subjects = [];
+    seen = {};
     fresh++;
     notifyListeners();
   }

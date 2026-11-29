@@ -140,6 +140,21 @@ Map? _zScore(int level) {
 }
 
 // ----- Probability -----
+// Dice events, built from parts: two are picked and combined with "or" (addition rule) or "and".
+List<(String, bool Function(int, int))> _diceEvents() {
+  final s = _in(3, 11), t = _in(4, 10), k = _in(1, 6), m = _in(3, 5), p = _in(6, 20);
+  return [
+    (_l('the sum is $s', 'ang sum ay $s'), (x, y) => x + y == s),
+    (_l('the sum is greater than $t', 'ang sum ay higit sa $t'), (x, y) => x + y > t),
+    (_l('the sum is even', 'even ang sum'), (x, y) => (x + y).isEven),
+    (_l('both dice show the same number', 'pareho ang numero ng dalawang dice'), (x, y) => x == y),
+    (_l('at least one die shows $k', 'may $k sa kahit isang dice'), (x, y) => x == k || y == k),
+    (_l('the first die is greater than the second', 'mas malaki ang unang dice kaysa sa pangalawa'), (x, y) => x > y),
+    (_l('the sum is a multiple of $m', 'ang sum ay multiple ng $m'), (x, y) => (x + y) % m == 0),
+    (_l('the product is greater than $p', 'ang product ay higit sa $p'), (x, y) => x * y > p),
+  ];
+}
+
 Map? _probability(int level) {
   if (level == 1) {
     final counts = {_l('red', 'pula'): _in(1, 12), _l('blue', 'asul'): _in(1, 12), _l('green', 'berde'): _in(1, 12)};
@@ -153,10 +168,10 @@ Map? _probability(int level) {
     };
   }
   if (level == 2) {
-    // Two dice, addition rule: P(A or B) = P(A) + P(B) − P(A and B)
-    final s = _in(6, 10), k = _in(1, 6), doubles = _rng.nextBool();
-    bool a(int x, int y) => x + y > s;
-    bool b(int x, int y) => doubles ? x == y : x == k || y == k;
+    final events = _diceEvents()..shuffle(_rng);
+    final (aText, a) = events[0];
+    final (bText, b) = events[1];
+    final or = _rng.nextBool();
     var na = 0, nb = 0, both = 0;
     for (var x = 1; x <= 6; x++) {
       for (var y = 1; y <= 6; y++) {
@@ -165,56 +180,139 @@ Map? _probability(int level) {
         if (a(x, y) && b(x, y)) both++;
       }
     }
-    final p = _r(na + nb - both, 36);
-    final bText = doubles ? _l('both dice show the same number', 'pareho ang numero ng dalawang dice') : _l('at least one die shows $k', 'may $k sa kahit isang dice');
+    final hits = or ? na + nb - both : both, p = _r(hits, 36);
+    if (hits == 0) return null;
     return {
-      'q': '${_l('Two dice are rolled. What is the probability that the sum is greater than', 'Dalawang dice ang inihagis. Ano ang probability na ang sum ay higit sa')} $s '
-          '${_l('or', 'o')} $bText?',
+      'q': '${_l('Two dice are rolled. What is the probability that', 'Dalawang dice ang inihagis. Ano ang probability na')} $aText '
+          '${or ? _l('or', 'o') : _l('and', 'at')} $bText?',
       'answer': '$p',
-      'hint': _l('P(A or B) = P(A) + P(B) − P(A and B). There are 36 outcomes.',
-          'P(A o B) = P(A) + P(B) − P(A at B). May 36 na outcomes.'),
-      'why': 'P = $na/36 + $nb/36 − $both/36 = ${na + nb - both}/36${p.d != 36 ? ' = ${p.show}' : ''}',
+      'hint': or
+          ? _l('P(A or B) = P(A) + P(B) − P(A and B). There are 36 outcomes.', 'P(A o B) = P(A) + P(B) − P(A at B). May 36 na outcomes.')
+          : _l('Count the outcomes (out of 36) where both happen.', 'Bilangin ang outcomes (sa 36) kung saan nangyari ang dalawa.'),
+      'why': or
+          ? 'P = $na/36 + $nb/36 − $both/36 = $hits/36${p.d != 36 ? ' = ${p.show}' : ''}'
+          : '${_l('Both happen in', 'Nangyari ang dalawa sa')} $both ${_l('of 36 outcomes', 'sa 36 na outcomes')}: P = $both/36${p.d != 36 ? ' = ${p.show}' : ''}',
     };
   }
-  final r = _in(3, 8), b = _in(3, 8), n = r + b, same = _rng.nextBool();
-  final p = same ? _r(r * (r - 1), n * (n - 1)) : _r(2 * r * b, n * (n - 1));
+  // Two balls drawn without replacement from red, blue and (sometimes) green.
+  final r = _in(2, 12), b = _in(2, 12), g = _rng.nextBool() ? _in(1, 8) : 0, n = r + b + g, pairs = n * (n - 1);
+  final ask = _rng.nextInt(4);
+  final p = switch (ask) {
+    0 => _r(r * (r - 1), pairs),
+    1 => _r(r * (r - 1) + b * (b - 1) + g * (g - 1), pairs),
+    2 => _r(2 * r * b, pairs),
+    _ => _r(pairs - (n - r) * (n - r - 1), pairs),
+  };
+  final what = switch (ask) {
+    0 => _l('getting two red balls', 'parehong pula'),
+    1 => _l('getting two balls of the same color', 'parehong kulay'),
+    2 => _l('getting one red and one blue ball', 'isang pula at isang asul'),
+    _ => _l('getting at least one red ball', 'kahit isang pula'),
+  };
   return {
-    'q': '${_l('A box has', 'Ang kahon ay may')} $r ${_l('red and', 'pula at')} $b ${_l('blue balls. Two are drawn without replacement. What is the probability of', 'asul na bola. Dalawa ang kinuha nang hindi ibinabalik. Ano ang probability na')} '
-        '${same ? _l('getting two red balls', 'parehong pula') : _l('getting one of each color', 'isa sa bawat kulay')}?',
+    'q': '${_l('A box has', 'Ang kahon ay may')} $r ${_l('red', 'pula')}, $b ${_l('blue', 'asul')}${g > 0 ? ' ${_l('and', 'at')} $g ${_l('green', 'berde')}' : ''} '
+        '${_l('balls. Two are drawn without replacement. What is the probability of', 'na bola. Dalawa ang kinuha nang hindi ibinabalik. Ano ang probability na')} $what?',
     'answer': '$p',
-    'hint': _l('Multiply along the draws: after the first draw there is one ball fewer.',
-        'I-multiply sa bawat kuha: pagkatapos ng unang kuha, kulang na ng isa ang bola.'),
-    'why': same
-        ? 'P = $r/$n × ${r - 1}/${n - 1} = ${p.show}'
-        : 'P = $r/$n × $b/${n - 1} + $b/$n × $r/${n - 1} = ${p.show}',
+    'hint': ask == 3
+        ? _l('Use the complement: 1 − P(no red).', 'Gamitin ang complement: 1 − P(walang pula).')
+        : _l('Multiply along the draws: after the first draw there is one ball fewer.', 'I-multiply sa bawat kuha: pagkatapos ng unang kuha, kulang na ng isa ang bola.'),
+    'why': switch (ask) {
+      0 => 'P = $r/$n × ${r - 1}/${n - 1} = ${p.show}',
+      1 => 'P = ($r·${r - 1} + $b·${b - 1}${g > 0 ? ' + $g·${g - 1}' : ''}) / ($n·${n - 1}) = ${p.show}',
+      2 => 'P = $r/$n × $b/${n - 1} + $b/$n × $r/${n - 1} = ${p.show}',
+      _ => 'P = 1 − ${n - r}/$n × ${n - r - 1}/${n - 1} = ${p.show}',
+    },
   };
 }
 
 // ----- Permutations and combinations -----
+const _words = ['BANANA', 'PAPAYA', 'STATISTICS', 'MISSISSIPPI', 'PHILIPPINES', 'COMMITTEE', 'BOOKKEEPER', 'ALGEBRA',
+  'CALCULUS', 'LETTER', 'TOMORROW', 'SUCCESS', 'ADDRESS', 'BALLOON', 'COFFEE', 'ENGINEERING', 'MATHEMATICS', 'PEPPER',
+  'REFERENCE', 'ASSESSMENT', 'GEOMETRY', 'PARALLEL', 'MAMAMAYAN', 'KALABASA'];
+
 Map? _counting(int level) {
+  final kind = _rng.nextInt(level == 1 ? 4 : 3);
   if (level == 1) {
-    final n = _in(4, 8);
-    return {
-      'q': '${_l('In how many ways can', 'Sa ilang paraan maaayos ang')} $n ${_l('different books be arranged on a shelf?', 'magkakaibang libro sa isang shelf?')}',
-      'answer': '${_fact(n)}',
-      'hint': 'n!',
-      'why': '$n! = ${[for (var i = n; i >= 1; i--) i].join(' × ')} = ${_fact(n)}',
-    };
+    switch (kind) {
+      case 0:
+        final a = _in(2, 12), m = _in(2, 12), d = _in(2, 12);
+        return {
+          'q': '${_l('A restaurant has', 'Ang restaurant ay may')} $a ${_l('soups', 'sabaw')}, $m ${_l('main dishes and', 'ulam at')} $d '
+              '${_l('desserts. How many different meals of one of each can you order?', 'dessert. Ilang magkakaibang meal na tig-iisa ang puwede mong i-order?')}',
+          'answer': '${a * m * d}',
+          'hint': _l('Fundamental counting principle: multiply the choices.', 'Fundamental counting principle: i-multiply ang mga pagpipilian.'),
+          'why': '$a × $m × $d = ${a * m * d}',
+        };
+      case 1:
+        final n = _in(4, 12);
+        return {
+          'q': '${_l('In how many ways can', 'Sa ilang paraan makakaupo ang')} $n ${_l('people sit around a round table?', 'tao sa isang bilog na mesa?')}',
+          'answer': '${_fact(n - 1)}',
+          'hint': _l('Around a circle, fix one person: (n − 1)!', 'Sa bilog, i-fix ang isang tao: (n − 1)!'),
+          'why': '($n − 1)! = ${n - 1}! = ${_fact(n - 1)}',
+        };
+      case 2:
+        final w = _pick(_words), letters = w.split(''), repeats = <String, int>{};
+        for (final c in letters) {
+          repeats[c] = (repeats[c] ?? 0) + 1;
+        }
+        final rep = repeats.entries.where((e) => e.value > 1).toList();
+        final v = rep.fold<int>(_fact(w.length), (t, e) => t ~/ _fact(e.value));
+        return {
+          'q': '${_l('How many different arrangements of the letters of', 'Ilang magkakaibang ayos ng mga letra ng')} $w ${_l('are there?', 'ang mayroon?')}',
+          'answer': '$v',
+          'hint': _l('n! divided by the factorial of each repeated letter.', 'n! na hinati sa factorial ng bawat umuulit na letra.'),
+          'why': '${w.length}! / (${rep.map((e) => '${e.value}! (${e.key})').join(' × ')}) = $v',
+        };
+      default:
+        final n = _in(4, 10);
+        return {
+          'q': '${_l('In how many ways can', 'Sa ilang paraan maaayos ang')} $n ${_l('different books be arranged on a shelf?', 'magkakaibang libro sa isang shelf?')}',
+          'answer': '${_fact(n)}',
+          'hint': 'n!',
+          'why': '$n! = ${[for (var i = n; i >= 1; i--) i].join(' × ')} = ${_fact(n)}',
+        };
+    }
   }
   if (level == 2) {
-    final n = _in(6, 15), r = _in(2, 4), v = _fact(n) ~/ _fact(n - r);
-    final roles = [_l('president', 'president'), _l('vice president', 'vice president'), _l('secretary', 'secretary'), _l('treasurer', 'treasurer')]
+    if (kind == 0) {
+      final digits = _in(5, 9), r = _in(2, 4), v = _fact(digits) ~/ _fact(digits - r);
+      return {
+        'q': '${_l('How many', 'Ilang')} $r${_l('-digit numbers can be made from the digits 1 to', '-digit na numero ang mabubuo mula sa digits 1 hanggang')} $digits '
+            '${_l('if no digit is repeated?', 'kung walang inuulit na digit?')}',
+        'answer': '$v',
+        'hint': _l('Order matters: nPr = n! / (n − r)!', 'Mahalaga ang ayos: nPr = n! / (n − r)!'),
+        'why': '${digits}P$r = ${[for (var i = digits; i > digits - r; i--) i].join(' × ')} = $v',
+      };
+    }
+    final n = _in(6, 40), r = _in(2, 5), v = [for (var i = n; i > n - r; i--) i].reduce((a, b) => a * b); // (40! is too big for n!/(n − r)!)
+    final roles = [_l('president', 'president'), _l('vice president', 'vice president'), _l('secretary', 'secretary'), _l('treasurer', 'treasurer'), _l('auditor', 'auditor')]
         .take(r)
         .join(', ');
     return {
-      'q': '${_l('A club has', 'Ang club ay may')} $n ${_l('members. In how many ways can they choose a', 'na miyembro. Sa ilang paraan sila makakapili ng')} $roles '
-          '(${_l('one person per role', 'isang tao bawat posisyon')})?',
+      'q': kind == 1
+          ? '${_l('A club has', 'Ang club ay may')} $n ${_l('members. In how many ways can they choose a', 'na miyembro. Sa ilang paraan sila makakapili ng')} $roles '
+              '(${_l('one person per role', 'isang tao bawat posisyon')})?'
+          : '${_l('In how many ways can', 'Sa ilang paraan mapipili at maaayos ang')} $r ${_l('of', 'sa')} $n ${_l('runners finish first,', 'runners bilang una,')} '
+              '${_l('second, and so on, in a race?', 'pangalawa, at iba pa, sa isang karera?')}',
       'answer': '$v',
       'hint': _l('Order matters: nPr = n! / (n − r)!', 'Mahalaga ang ayos: nPr = n! / (n − r)!'),
-      'why': '${n}P$r = $n! / ${n - r}! = ${[for (var i = n; i > n - r; i--) i].join(' × ')} = $v',
+      'why': '${n}P$r = ${[for (var i = n; i > n - r; i--) i].join(' × ')} = $v',
     };
   }
-  final m = _in(4, 9), w = _in(3, 8), size = _in(3, 5), k = _in(1, min(w, size));
+  final m = _in(4, 12), w = _in(3, 10), size = _in(3, 6);
+  if (kind == 0) {
+    if (size > m) return null;
+    final v = _choose(m + w, size) - _choose(m, size);
+    return {
+      'q': '${_l('A committee of', 'Isang komite ng')} $size ${_l('is chosen from', 'ang pipiliin mula sa')} $m ${_l('men and', 'lalaki at')} $w '
+          '${_l('women. How many committees have at least one woman?', 'babae. Ilang komite ang may kahit isang babae?')}',
+      'answer': '$v',
+      'hint': _l('Use the complement: all committees minus the ones with no women.', 'Gamitin ang complement: lahat ng komite bawas ang walang babae.'),
+      'why': '${m + w}C$size − ${m}C$size = ${_choose(m + w, size)} − ${_choose(m, size)} = $v',
+    };
+  }
+  final k = _in(1, min(w, size));
   if (size - k > m) return null;
   final v = _choose(w, k) * _choose(m, size - k);
   return {
@@ -239,26 +337,28 @@ Map? _expected(int level) {
       'why': 'E = $win × 1/$n − $cost = ${e.show}${e.whole ? '' : ' ≈ ${_dec(e.n / e.d)}'}',
     };
   }
-  // A probability table for X = 0, 1, 2, 3 (tenths that add to 1)
-  final cuts = ([_in(1, 9), _in(1, 9), _in(1, 9)]..sort());
-  final p = [cuts[0], cuts[1] - cuts[0], cuts[2] - cuts[1], 10 - cuts[2]].map((v) => v / 10).toList();
+  // A probability table: four values of X (prizes in pesos, or counts) with probabilities in hundredths.
+  final xs = ([..._data(4, 0, 50).toSet()]..sort());
+  if (xs.length < 4) return null;
+  final cuts = ([_in(1, 99), _in(1, 99), _in(1, 99)]..sort());
+  final p = [cuts[0], cuts[1] - cuts[0], cuts[2] - cuts[1], 100 - cuts[2]].map((v) => v / 100).toList();
   if (p.any((v) => v == 0)) return null;
-  final mu = [for (var x = 0; x < 4; x++) x * p[x]].reduce((a, b) => a + b);
-  final table = [for (var x = 0; x < 4; x++) 'P(X = $x) = ${_dec(p[x], 1)}'].join(', ');
+  final mu = [for (var i = 0; i < 4; i++) xs[i] * p[i]].reduce((a, b) => a + b);
+  final table = [for (var i = 0; i < 4; i++) 'P(X = ${xs[i]}) = ${_dec(p[i])}'].join(', ');
   if (level == 2) {
     return {
       'q': '${_l('Find the expected value of X', 'Hanapin ang expected value ng X')}: $table.',
       'answer': _dec(mu),
       'hint': 'E(X) = Σ x · P(x)',
-      'why': 'E(X) = ${[for (var x = 0; x < 4; x++) '$x(${_dec(p[x], 1)})'].join(' + ')} = ${_dec(mu)}',
+      'why': 'E(X) = ${[for (var i = 0; i < 4; i++) '${xs[i]}(${_dec(p[i])})'].join(' + ')} = ${_dec(mu)}',
     };
   }
-  final ex2 = [for (var x = 0; x < 4; x++) x * x * p[x]].reduce((a, b) => a + b), variance = ex2 - mu * mu;
+  final ex2 = [for (var i = 0; i < 4; i++) xs[i] * xs[i] * p[i]].reduce((a, b) => a + b), variance = ex2 - mu * mu;
   return {
     'q': '${_l('Find the variance of X', 'Hanapin ang variance ng X')}: $table ($_twoPlaces).',
     'answer': _dec(variance),
     'hint': 'Var(X) = Σ x² · P(x) − μ²',
-    'why': 'μ = ${_dec(mu)}\nΣ x² · P(x) = ${_dec(ex2)}\nVar(X) = ${_dec(ex2)} − ${_dec(mu)}² = ${_dec(variance)}',
+    'why': 'μ = ${_dec(mu, 4)}\nΣ x² · P(x) = ${_dec(ex2, 4)}\nVar(X) = ${_dec(ex2, 4)} − ${_dec(mu, 4)}² = ${_dec(variance)}',
   };
 }
 
@@ -266,7 +366,7 @@ Map? _expected(int level) {
 double _bin(int n, int k, double p) => (_choose(n, k) * pow(p, k) * pow(1 - p, n - k)).toDouble();
 
 Map? _binomial(int level) {
-  final n = level == 3 ? _in(8, 15) : _in(5, 10), p = _pick(const [.1, .2, .25, .3, .4, .5, .6, .7, .75, .8]);
+  final n = level == 3 ? _in(8, 15) : _in(5, 12), p = _in(1, 19) * 5 / 100;
   final intro = '${_l('A trial succeeds with probability', 'Ang isang trial ay nagtatagumpay na may probability na')} $p. '
       '${_l('It is done', 'Ginagawa ito nang')} $n ${_l('times', 'beses')}.';
   if (level == 1) {
@@ -300,12 +400,12 @@ Map? _binomial(int level) {
 double _poi(double lambda, int k) => pow(lambda, k) * exp(-lambda) / _fact(k);
 
 Map? _poisson(int level) {
-  var lambda = _pick(const [1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0]);
+  var lambda = _in(5, 90) / 10;
   var intro = '${_l('Calls arrive at an average of', 'Dumarating ang tawag sa average na')} ${_dec(lambda, 1)} '
       '${_l('per minute', 'bawat minuto')}.';
   var setup = '';
   if (level == 3) {
-    final rate = _pick(const [2, 3, 4, 5, 6]), hours = _pick(const [.5, 1.5, 2.0, 3.0]);
+    final rate = _in(1, 12), hours = _pick(const [.5, 1.5, 2.0, 2.5, 3.0, 4.0]);
     lambda = rate * hours;
     intro = '${_l('A shop gets an average of', 'Ang tindahan ay may average na')} $rate ${_l('customers per hour', 'customer bawat oras')}. '
         '${_l('Look at a', 'Tingnan ang')} ${_dec(hours, 1)}${_l('-hour period', ' oras')}.';

@@ -71,6 +71,18 @@ Map? _inequality(int level) {
 
 // ----- Absolute value -----
 Map? _absolute(int level) {
+  if (level == 1 && _rng.nextBool()) {
+    // |x + b| + d = e
+    final b = _r(_nz(-9, 9)), c = _r(_in(1, 12)), d = _r(_nz(-9, 9)), e = c + d, inner = _sum([(_r(1), 'x'), (b, '')]);
+    return {
+      'q': '${_l('Solve', 'Lutasin')}: |$inner| ${d.n < 0 ? '−' : '+'} ${d.n.abs()} = ${e.show}. ${_l('Give both answers', 'Ibigay ang dalawang sagot')}.',
+      'answer': '${(-c - b).show}, ${(c - b).show}',
+      'check': 'set',
+      'hint': _l('Get the bars alone first, then the inside is the number or its negative.',
+          'Ihiwalay muna ang bars, tapos ang loob ay ang numero o ang negative nito.'),
+      'why': '|$inner| = ${c.show}\n$inner = ${c.show}  ${_l('or', 'o')}  $inner = ${(-c).show}\nx = ${(c - b).show}  ${_l('or', 'o')}  x = ${(-c - b).show}',
+    };
+  }
   final a = level == 1 ? _r(1) : _r(_in(2, 6)), b = _r(_nz(-9, 9)), c = _r(_in(1, 12));
   final inner = _sum([(a, 'x'), (b, '')]), x1 = (-c - b) / a, x2 = (c - b) / a;
   if (level < 3) {
@@ -169,6 +181,32 @@ Map? _polynomial(int level) {
 
 // ----- Factoring -----
 Map? _factoring(int level) {
+  if (level == 1 && _rng.nextInt(3) > 0) {
+    if (_rng.nextBool()) {
+      // x² − a²  or  (px)² − q²
+      final p = _in(1, 5), q = _in(1, 15);
+      if (_gcd(p, q) > 1) return null;
+      final f1 = _bracket(_r(p), _r(-q)), f2 = _bracket(_r(p), _r(q));
+      return {
+        'q': '${_l('Factor completely', 'I-factor nang buo')}: ${_sum([(_r(p * p), 'x²'), (_r(-q * q), '')])}',
+        'answer': '$f1$f2',
+        'check': 'factor',
+        'hint': _l('Difference of two squares: a² − b² = (a − b)(a + b).', 'Difference ng dalawang square: a² − b² = (a − b)(a + b).'),
+        'why': '${_sum([(_r(p * p), 'x²'), (_r(-q * q), '')])} = (${_term(_r(p), 'x')})² − $q²  →  $f1$f2',
+      };
+    }
+    // gx(px + q)
+    final g = _in(2, 9), p = _in(1, 9), q = _nz(-9, 9);
+    if (_gcd(p, q) > 1) return null;
+    final answer = '${g}x${_bracket(_r(p), _r(q))}';
+    return {
+      'q': '${_l('Factor completely', 'I-factor nang buo')}: ${_sum([(_r(g * p), 'x²'), (_r(g * q), 'x')])}',
+      'answer': answer,
+      'check': 'factor',
+      'hint': _l('Take out the biggest common factor, including x.', 'Ilabas ang pinakamalaking common factor, kasama ang x.'),
+      'why': '${_l('Common factor', 'Common factor')}: ${g}x  →  $answer',
+    };
+  }
   if (level < 3 || _rng.nextBool()) {
     // k(px + q)(rx + s); easy: x² + bx + c, medium: a leading number, hard: a common factor too
     final k = level == 3 ? _in(2, 5) : 1, p = level == 1 ? 1 : _in(1, 5), r = level == 1 ? 1 : _in(1, 5);
@@ -264,7 +302,7 @@ Map? _rational(int level) {
 String _root(int coef, int m) => coef == 1 ? '√$m' : '$coef√$m';
 
 Map? _radical(int level) {
-  final m = _pick(const [2, 3, 5, 6, 7, 10, 11]), k = _in(2, level == 1 ? 9 : 5);
+  final m = _pick(const [2, 3, 5, 6, 7, 10, 11, 13, 14, 15, 17, 19, 21, 22, 23]), k = _in(2, level == 1 ? 15 : 5);
   if (level == 1) {
     return {
       'q': '${_l('Simplify', 'Pasimplehin')}: √${k * k * m}',
@@ -288,7 +326,7 @@ Map? _radical(int level) {
     };
   }
   // a/√m: rationalize the denominator
-  final a = _in(1, 12), g = _gcd(a, m), top = a ~/ g, bottom = m ~/ g;
+  final a = _in(1, 30), g = _gcd(a, m), top = a ~/ g, bottom = m ~/ g;
   final answer = bottom == 1 ? _root(top, m) : '${_root(top, m)}/$bottom';
   return {
     'q': '${_l('Rationalize the denominator', 'I-rationalize ang denominator')}: $a/√$m',
@@ -309,12 +347,19 @@ Map? _quadratic(int level) {
     if (x1 == x2 || level == 2 && p * r == 1) return null;
     final a = _r(p * r), b = _r(-(p * s + q * r)), c = _r(q * s);
     final roots = [x1, x2]..sort((u, v) => (u.n * v.d).compareTo(v.n * u.d));
+    // Written as ax² + bx + c = 0, ax² = −bx − c, or ax² + bx = −c.
+    final written = switch (_rng.nextInt(3)) {
+      0 => '${_x2(a, b, c)} = 0',
+      1 => '${_term(a, 'x²')} = ${_sum([(-b, 'x'), (-c, '')])}',
+      _ => '${_sum([(a, 'x²'), (b, 'x')])} = ${(-c).show}',
+    };
     return {
-      'q': '${_l('Solve', 'Lutasin')}: ${_x2(a, b, c)} = 0. ${_l('Give both answers', 'Ibigay ang dalawang sagot')}.',
+      'q': '${_l('Solve', 'Lutasin')}: $written. ${_l('Give both answers', 'Ibigay ang dalawang sagot')}.',
       'answer': '${roots[0].show}, ${roots[1].show}',
       'check': 'set',
       'hint': _l('Factor it, then set each factor to 0.', 'I-factor, tapos gawing 0 ang bawat factor.'),
       'why': [
+        if (!written.endsWith('= 0')) '${_l('Move everything to one side', 'Ilipat lahat sa isang side')}: ${_x2(a, b, c)} = 0',
         '${_l('Factor', 'I-factor')}: ${_bracket(_r(p), _r(-q))}${_bracket(_r(r), _r(-s))} = 0',
         'x = ${x1.show}  ${_l('or', 'o')}  x = ${x2.show}',
       ].join('\n'),
@@ -341,6 +386,8 @@ Map? _quadratic(int level) {
 
 // ----- Functions -----
 Map? _functions(int level) {
+  // One in three: operations on functions, (f + g)(x) and the like (modern.dart).
+  if (_rng.nextInt(3) == 0) return _functionOps(level);
   if (level == 1) {
     final a = _r(_nz(-4, 4)), b = _r(_in(-9, 9)), c = _r(_in(-9, 9)), k = _r(_in(-5, 5));
     final v = a * k * k + b * k + c;
@@ -390,15 +437,16 @@ String _log(int base) => 'log${'$base'.split('').map((c) => _subs[int.parse(c)])
 
 Map? _explog(int level) {
   if (level == 1) {
-    // B^(x + b) = B^n
-    final base = _pick(const [2, 3, 5]), n = _in(2, base == 2 ? 6 : base == 3 ? 4 : 3), b = _nz(-3, 3);
-    final value = pow(base, n).toInt();
+    // B^(ax + b) = B^n
+    final base = _pick(const [2, 3, 4, 5, 6, 7, 10]), n = _in(1, (log(100000) / log(base)).floor()), a = _in(1, 3), b = _in(-4, 4);
+    final value = pow(base, n).toInt(), x = _r(n - b, a), power = _sum([(_r(a), 'x'), (_r(b), '')]);
+    if (n == b) return null;
     return {
-      'q': '${_l('Solve', 'Lutasin')}: $base^(${_sum([(_r(1), 'x'), (_r(b), '')])}) = $value',
-      'answer': '${n - b}',
+      'q': '${_l('Solve', 'Lutasin')}: $base^($power) = $value',
+      'answer': '$x',
       'hint': _l('Write the right side as a power of the same base, then make the exponents equal.',
           'Isulat ang kanan bilang power ng parehong base, tapos gawing magkapareho ang exponents.'),
-      'why': '$value = $base^$n, ${_l('so', 'kaya')} ${_sum([(_r(1), 'x'), (_r(b), '')])} = $n  →  x = ${_r(n - b).show}',
+      'why': '$value = $base^$n, ${_l('so', 'kaya')} $power = $n  →  x = ${x.show}',
     };
   }
   if (level == 2) {

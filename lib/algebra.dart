@@ -15,6 +15,14 @@ import 'store.dart';
 part 'college.dart';
 part 'trig.dart';
 part 'stats.dart';
+part 'modern.dart';
+part 'health.dart';
+part 'biology.dart';
+part 'aero.dart';
+part 'chem.dart';
+part 'physics.dart';
+part 'calculus.dart';
+part 'linalg.dart';
 
 final _rng = Random();
 
@@ -24,6 +32,12 @@ typedef _Pack = ({String find, String en, String fil, String wiki, Map? Function
 // In the order a course usually goes. A lesson counts when the module really teaches it (the same rule as the
 // numerical methods: see teaches()), so a word used once in passing doesn't count.
 final Map<String, _Pack> _packs = {
+  // Mathematics in the Modern World (Nov 29)
+  'patterns': (find: r'number patterns?|patterns? (?:in|and) (?:nature|numbers)|mathematical patterns?', en: 'Number patterns', fil: 'Number patterns', wiki: 'Integer sequence', make: _patterns),
+  'fibonacci': (find: r'fibonacci|golden ratio', en: 'Fibonacci and the golden ratio', fil: 'Fibonacci at golden ratio', wiki: 'Fibonacci sequence', make: _fibonacci),
+  'sets': (find: r'venn diagrams?|\bunion of|\bintersection of|\bsubsets?\b|cardinality|set notation', en: 'Sets and Venn diagrams', fil: 'Sets at Venn diagrams', wiki: 'Venn diagram', make: _sets),
+  'logic': (find: r'truth tables?|truth values?|propositional logic|logical connectives|tautolog', en: 'Logic and truth tables', fil: 'Logic at truth tables', wiki: 'Truth table', make: _logic),
+  'interest': (find: r'simple interest|compound interest|compounded|future value|present value', en: 'Simple and compound interest', fil: 'Simple at compound interest', wiki: 'Compound interest', make: _interest),
   'linear': (find: r'linear equation', en: 'Linear equations', fil: 'Linear equations', wiki: 'Linear equation', make: _linear),
   'inequalities': (find: r'\binequalit(?:y|ies)\b', en: 'Inequalities', fil: 'Inequalities', wiki: 'Inequality (mathematics)', make: _inequality),
   'absolute': (find: r'absolute value', en: 'Absolute value', fil: 'Absolute value', wiki: 'Absolute value', make: _absolute),
@@ -34,7 +48,10 @@ final Map<String, _Pack> _packs = {
   'rational': (find: r'rational (?:expressions?|equations?)', en: 'Rational expressions', fil: 'Rational expressions', wiki: 'Rational function', make: _rational),
   'radicals': (find: r'\bradicals?\b', en: 'Radicals', fil: 'Radicals', wiki: 'Nth root', make: _radical),
   'quadratics': (find: r'quadratic (?:equations?|formula|functions?)', en: 'Quadratic equations', fil: 'Quadratic equations', wiki: 'Quadratic equation', make: _quadratic),
-  'functions': (find: r'composite functions?|composition of functions|inverse (?:of a )?functions?|f\s*\(\s*g\s*\(', en: 'Functions', fil: 'Functions', wiki: 'Function composition', make: _functions),
+  'functions': (find: r'composite functions?|composition of functions|inverse (?:of a )?functions?|f\s*\(\s*g\s*\(|operations (?:on|with) functions|\(\s*f\s*[+\-−·*/]\s*g\s*\)', en: 'Functions', fil: 'Functions', wiki: 'Function composition', make: _functions),
+  // Precalculus (Nov 29)
+  'transformations': (find: r'transformations? of (?:functions|graphs)|(?:vertical|horizontal) (?:shifts?|stretch(?:es|ing)?|translations?)|reflect(?:ion|ed)s? (?:across|over|about|in) the [xy]-axis', en: 'Transformations of graphs', fil: 'Transformations ng graphs', wiki: 'Transformation (function)', make: _transformations),
+  'sequences': (find: r'arithmetic (?:sequences?|series|progressions?)|geometric (?:sequences?|series|progressions?)|sigma notation|summation notation', en: 'Sequences and series', fil: 'Sequences at series', wiki: 'Arithmetic progression', make: _sequences),
   'explog': (find: r'logarithm|exponential equations?', en: 'Exponents and logarithms', fil: 'Exponents at logarithms', wiki: 'Logarithm', make: _explog),
   'radians': (find: r'\bradians?\b', en: 'Angles and radians', fil: 'Angles at radians', wiki: 'Radian', make: _radians),
   'righttri': (find: r'right triangles?|angles? of (?:elevation|depression)', en: 'Right triangles', fil: 'Right triangles', wiki: 'Trigonometric functions', make: _rightTriangle),
@@ -51,7 +68,7 @@ final Map<String, _Pack> _packs = {
   'spread': (find: r'standard deviation|\bvariance\b', en: 'Variance and standard deviation', fil: 'Variance at standard deviation', wiki: 'Standard deviation', make: _spread),
   'zscore': (find: r'z-?scores?|standard scores?', en: 'z-scores', fil: 'z-scores', wiki: 'Standard score', make: _zScore),
   'prob': (find: r'\bprobabilit(?:y|ies)\b', en: 'Probability', fil: 'Probability', wiki: 'Probability', make: _probability),
-  'counting': (find: r'permutations?|combinations?|counting principle', en: 'Permutations and combinations', fil: 'Permutations at combinations', wiki: 'Combination', make: _counting),
+  'counting': (find: r'permutations?|counting principle|\bn\s*[CP]\s*r\b|combinations? (?:formula|of \w+ (?:objects|items|things|people))|how many (?:different )?(?:ways|arrangements)', en: 'Permutations and combinations', fil: 'Permutations at combinations', wiki: 'Combination', make: _counting),
   'expected': (find: r'expected value|mathematical expectation', en: 'Expected value', fil: 'Expected value', wiki: 'Expected value', make: _expected),
   'binomial': (find: r'binomial (?:distribution|probabilit|experiment|random)', en: 'Binomial distribution', fil: 'Binomial distribution', wiki: 'Binomial distribution', make: _binomial),
   'poisson': (find: r'poisson', en: 'Poisson distribution', fil: 'Poisson distribution', wiki: 'Poisson distribution', make: _poisson),
@@ -60,6 +77,51 @@ final Map<String, _Pack> _packs = {
   'hypothesis': (find: r'hypothesis test|null hypothesis|\bt-?tests?\b|\bz-?tests?\b', en: 'Hypothesis tests', fil: 'Hypothesis tests', wiki: 'Statistical hypothesis test', make: _hypothesis),
   'chisq': (find: r'chi-? ?squared?|χ²|χ2', en: 'Chi-square test', fil: 'Chi-square test', wiki: 'Chi-squared test', make: _chiSquare),
   'correlation': (find: r'correlation|regression line|least squares|linear regression', en: 'Correlation and regression', fil: 'Correlation at regression', wiki: 'Pearson correlation coefficient', make: _correlation),
+  // Calculus (Nov 29)
+  'limits': (find: r'\blimits?\s+(?:of|at|as)\b|\blim\s*\(|one-sided limits?|l.h[oô]pital|squeeze theorem', en: 'Limits', fil: 'Limits', wiki: 'Limit of a function', make: _limits),
+  'derivatives': (find: r'\bderivatives?\b|\bdifferentiat|power rule|chain rule|product rule|quotient rule', en: 'Derivatives', fil: 'Derivatives', wiki: 'Derivative', make: _derivatives),
+  'tangent': (find: r'tangent lines?|normal lines?|slope of the tangent|equation of the tangent', en: 'Tangent lines', fil: 'Tangent lines', wiki: 'Tangent', make: _tangent),
+  'optimization': (find: r'optimi[sz]ation|maxima and minima|(?:relative|local) (?:maximum|minimum|extrem)|critical (?:points?|numbers?)|extreme values?', en: 'Maxima, minima and optimization', fil: 'Maxima, minima at optimization', wiki: 'Maximum and minimum', make: _optimization),
+  'related': (find: r'related rates?', en: 'Related rates', fil: 'Related rates', wiki: 'Related rates', make: _related),
+  'integrals': (find: r'antiderivatives?|anti-derivatives?|indefinite integrals?|integration by substitution|u-?substitution|integration rules?', en: 'Antiderivatives', fil: 'Antiderivatives', wiki: 'Antiderivative', make: _integrals),
+  'definite': (find: r'definite integrals?|fundamental theorem of calculus|area (?:under|between) (?:the |a |two )?curves?|riemann sums?|average value of a function', en: 'Definite integrals and area', fil: 'Definite integrals at area', wiki: 'Integral', make: _definite),
+  'volumes': (find: r'solids? of revolution|volumes? of revolution|disk method|washer method|shell method|cylindrical shells', en: 'Volumes of revolution', fil: 'Volumes of revolution', wiki: 'Solid of revolution', make: _volumes),
+  // Linear algebra (Nov 29)
+  'matrices': (find: r'\bmatrices\b|matrix (?:addition|multiplication|operations?|algebra)|scalar multiplication', en: 'Matrix operations', fil: 'Matrix operations', wiki: 'Matrix multiplication', make: _matrices),
+  'determinants': (find: r'\bdeterminants?\b|cofactor expansion|laplace expansion|cramer.?s rule', en: 'Determinants', fil: 'Determinants', wiki: 'Determinant', make: _determinants),
+  'matinverse': (find: r'inverse (?:of (?:a |the )?)?matri(?:x|ces)|invertible matri|matrix inverse|\badjugate\b|adjoint (?:of (?:a |the )?)?matrix', en: 'Inverse of a matrix', fil: 'Inverse ng matrix', wiki: 'Invertible matrix', make: _matInverse),
+  'eigen': (find: r'eigen(?:values?|vectors?)|characteristic (?:equation|polynomial)', en: 'Eigenvalues', fil: 'Eigenvalues', wiki: 'Eigenvalues and eigenvectors', make: _eigen),
+  // General chemistry (Nov 29)
+  'sigfigs': (find: r'significant (?:figures|digits)|sig figs', en: 'Significant figures', fil: 'Significant figures', wiki: 'Significant figures', make: _sigfigs),
+  'moles': (find: r'\bmoles?\b|molar mass|avogadro', en: 'Moles and molar mass', fil: 'Moles at molar mass', wiki: 'Mole (unit)', make: _moles),
+  'composition': (find: r'percent composition|empirical formulas?|molecular formulas?|percent by mass', en: 'Percent composition and formulas', fil: 'Percent composition at formulas', wiki: 'Empirical formula', make: _composition),
+  'stoich': (find: r'stoichiometr|limiting (?:reagents?|reactants?)|percent yield|theoretical yield|mole ratios?', en: 'Stoichiometry', fil: 'Stoichiometry', wiki: 'Stoichiometry', make: _stoich),
+  'gaslaws': (find: r"boyle'?s law|charles'?s? law|gay.lussac|combined gas law|ideal gas", en: 'Gas laws', fil: 'Gas laws', wiki: 'Gas laws', make: _gasLaws),
+  'molarity': (find: r'molarity|molar concentration|titrations?|\bmol/L\b', en: 'Molarity and titration', fil: 'Molarity at titration', wiki: 'Molar concentration', make: _molarity),
+  'ph': (find: r'\bpH\b|\bpOH\b|hydronium|acids? and bases', en: 'pH', fil: 'pH', wiki: 'PH', make: _ph),
+  // General physics (Nov 29)
+  'kinematics': (find: r'kinematics|uniformly accelerated|free fall|\bdisplacement\b|\bacceleration\b', en: 'Motion (kinematics)', fil: 'Motion (kinematics)', wiki: 'Equations of motion', make: _kinematics),
+  'projectile': (find: r'projectiles?', en: 'Projectile motion', fil: 'Projectile motion', wiki: 'Projectile motion', make: _projectile),
+  'newton': (find: r"newton'?s (?:first |second |third )?laws?|net force|\bfriction\b|free.body", en: "Newton's laws", fil: "Newton's laws", wiki: "Newton's laws of motion", make: _newton),
+  'energy': (find: r'kinetic energy|potential energy|work.energy|conservation of (?:mechanical )?energy', en: 'Work, energy and power', fil: 'Work, energy at power', wiki: 'Mechanical energy', make: _energy),
+  'momentum': (find: r'\bmomentum\b|\bimpulse\b|collisions?', en: 'Momentum and collisions', fil: 'Momentum at collisions', wiki: 'Momentum', make: _momentum),
+  'circuits': (find: r"ohm'?s law|series circuits?|parallel circuits?|resistors? in (?:series|parallel)|equivalent resistance", en: 'Electric circuits', fil: 'Electric circuits', wiki: "Ohm's law", make: _circuits),
+  // Health sciences (Nov 29): nursing, pharmacy, medical technology, midwifery
+  'dosage': (find: r'dosage calculations?|dose calculations?|desired over have|safe dose|tablets? to (?:give|administer)', en: 'Dosage calculation', fil: 'Dosage calculation', wiki: 'Dose (biochemistry)', make: _dosage),
+  'ivrate': (find: r'drip rates?|drop factor|gtt/min|flow rates?|infusion rates?|IV (?:fluids?|infusions?|therapy)', en: 'IV flow rates', fil: 'IV flow rates', wiki: 'Intravenous therapy', make: _ivRate),
+  'medconvert': (find: r'metric (?:system|conversions?)|unit conversions?|household (?:measures?|system)|apothecary|conversion factors?', en: 'Unit conversions', fil: 'Unit conversions', wiki: 'Conversion of units', make: _medConvert),
+  'bsa': (find: r'body surface area|\bBSA\b|mosteller|nomogram', en: 'Body surface area', fil: 'Body surface area', wiki: 'Body surface area', make: _bsa),
+  'solutions': (find: r'percent (?:solutions?|strength)|w/v|ratio strength|reconstitut|C1V1|stock solutions?', en: 'Solutions and dilutions', fil: 'Solutions at dilutions', wiki: 'Concentration', make: _solutions),
+  // Biology (Nov 29)
+  'genetics': (find: r'punnett|monohybrid|dihybrid|genotypic ratios?|phenotypic ratios?|heterozygous', en: 'Genetics (Punnett squares)', fil: 'Genetics (Punnett squares)', wiki: 'Punnett square', make: _genetics),
+  'hardy': (find: r'hardy.?weinberg', en: 'Hardy-Weinberg', fil: 'Hardy-Weinberg', wiki: 'Hardy–Weinberg principle', make: _hardy),
+  'magnification': (find: r'magnification|objective lens|ocular lens|eyepiece|field of view', en: 'Microscope magnification', fil: 'Microscope magnification', wiki: 'Magnification', make: _magnification),
+  'serial': (find: r'serial dilutions?|dilution factor|colony.forming|\bCFU\b', en: 'Serial dilutions', fil: 'Serial dilutions', wiki: 'Serial dilution', make: _serial),
+  'population': (find: r'population growth|per capita|carrying capacity|doubling time|exponential growth|logistic growth|generation time', en: 'Population growth', fil: 'Population growth', wiki: 'Population growth', make: _population),
+  // Aviation, aeration (water treatment) and aerospace (Nov 29)
+  'aviation': (find: r'aviation|nautical miles?|\bknots\b|true airspeed|indicated airspeed|groundspeed|wind correction|density altitude|flight planning', en: 'Aviation (flight math)', fil: 'Aviation (flight math)', wiki: 'Flight planning', make: _aviation),
+  'aeration': (find: r'aeration|aerators?|dissolved oxygen|oxygen transfer|activated sludge|detention time|wastewater', en: 'Aeration and water treatment', fil: 'Aeration at water treatment', wiki: 'Aeration', make: _aeration),
+  'aerospace': (find: r'aerodynamics?|aerospace|aeronautic|lift coefficient|drag coefficient|airfoils?|bernoulli', en: 'Aerodynamics', fil: 'Aerodynamics', wiki: 'Aerodynamics', make: _aerospace),
 };
 
 // The lessons a module teaches, in course order. None for numerical methods modules: they have their own problems.
@@ -159,15 +221,22 @@ List<Map> algebraItems(List<String> topics, int level, int count) {
   final out = <Map>[];
   for (var i = 0; i < topics.length; i++) {
     final want = count ~/ topics.length + (i < count % topics.length ? 1 : 0), seen = <String>{};
-    for (var tries = 0; out.where((m) => m['part'] == _name(topics[i])).length < want && tries < want * 20; tries++) {
+    for (var tries = 0; seen.length < want && tries < want * 20; tries++) {
       final m = _packs[topics[i]]!.make(level);
+      if (m == null) continue;
       // The same words with a different graph is a different problem (Nov 24: Hard slope gave only one).
-      if (m == null || !seen.add('${m['q']}${m['graph'] ?? ''}')) continue;
+      final key = problemKey(m);
+      // A problem this student already got is skipped while there are new ones to make (Nov 29).
+      if (store.seen.contains(key) && tries < want * 15) continue;
+      if (!seen.add(key)) continue;
       out.add({...m, 'type': 'solve', 'part': _name(topics[i]), 'topic': _packs[topics[i]]!.wiki});
     }
   }
   return out;
 }
+
+// What makes two problems the same: their words and their graph.
+String problemKey(Map m) => '${m['q']}${m['graph'] ?? ''}';
 
 String _name(String topic) => _l(_packs[topic]!.en, _packs[topic]!.fil);
 

@@ -17,9 +17,10 @@ typedef WikiPage = ({String title, String text});
 final _cache = <String, WikiPage?>{};
 
 // The first few sentences of the Wikipedia page that best matches [words], or null when there's no match,
-// no internet, or Wikipedia is slow (6 seconds).
-Future<WikiPage?> wiki(String words, {int sentences = 3}) async {
-  final key = '$sentences|${words.toLowerCase().trim()}';
+// no internet, or Wikipedia is slow (6 seconds). With [exact], only the page with that title (Nov 29: a search
+// for "Function composition" found "Spaces of test functions").
+Future<WikiPage?> wiki(String words, {int sentences = 3, bool exact = false}) async {
+  final key = '$sentences|$exact|${words.toLowerCase().trim()}';
   if (_cache.containsKey(key)) return _cache[key];
   HttpClient? client;
   try {
@@ -27,9 +28,7 @@ Future<WikiPage?> wiki(String words, {int sentences = 3}) async {
     final req = await client.getUrl(Uri.https('en.wikipedia.org', '/w/api.php', {
       'action': 'query',
       'format': 'json',
-      'generator': 'search',
-      'gsrsearch': words,
-      'gsrlimit': '1',
+      if (exact) 'titles': words else ...{'generator': 'search', 'gsrsearch': words, 'gsrlimit': '1'},
       'prop': 'extracts',
       'exintro': '1',
       'explaintext': '1',
@@ -42,7 +41,7 @@ Future<WikiPage?> wiki(String words, {int sentences = 3}) async {
     final body = jsonDecode(await res.transform(utf8.decoder).join()) as Map;
     final pages = (body['query']?['pages'] as Map?)?.values;
     if (pages == null || pages.isEmpty) return _cache[key] = null;
-    final page = pages.first as Map, text = '${page['extract'] ?? ''}'.trim();
+    final page = pages.first as Map, text = '${page['extract'] ?? ''}'.trim(); // a missing title has no extract
     return _cache[key] = text.isEmpty ? null : (title: '${page['title']}', text: text);
   } catch (e) {
     debugPrint('Wikipedia lookup failed: $e'); // offline, or Wikipedia didn't answer: not cached, try again later

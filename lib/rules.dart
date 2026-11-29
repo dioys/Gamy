@@ -11,8 +11,18 @@ final _rng = Random();
 // Sentences about the course or school, ownership notices and people's contact details are never used.
 final _skip = RegExp(
     r'@|https?://|www\.|\d{3,4}[- ]\d{3}[- ]\d{4}|\b(semester|course code|instructor|professor|e-?mail|mobile|contact|grading|syllabus'
-    r'|property of|copyright|all rights reserved|prepared by|university|college|school|department|campus)\b',
+    r'|property of|copyright|all rights reserved|prepared by|university|college|school|department|campus'
+    // Nov 29: a book's legal front matter. Only its own phrases: "liabilities" and "warranty" are real lessons
+    // in accounting and law. (Text in capitals, like "THE PUBLISHER AND THE AUTHOR MAKE NO…", is caught below.)
+    r'|limit of liability|disclaimer of warrant(?:y|ies)|representations or warranties|isbn|library of congress'
+    r'|no part of this (?:book|publication)|registered trademarks?|all trademarks|printed in the)\b',
     caseSensitive: false);
+
+// Mostly capital letters: a heading or legal text, not a sentence to quiz on.
+bool _shouting(String s) {
+  final letters = s.replaceAll(RegExp(r'[^A-Za-z]'), '');
+  return letters.length >= 20 && letters.replaceAll(RegExp(r'[^A-Z]'), '').length > letters.length * .6;
+}
 
 // ----- Privacy filter -----
 // Removes personal and school details from module text (when it's uploaded) and from everything Gamy says:
@@ -245,7 +255,7 @@ List<String> sentences(String text) => text
     .replaceAll(RegExp(r'(?<=[a-z,])[ \t]*\r?\n(?=[ \t]*[a-z0-9(])'), ' ')
     .split(RegExp(r'(?<=[.!?])\s+|\n'))
     .map((s) => s.replaceAll(RegExp(r'\s+'), ' ').trim())
-    .where((s) => s.length >= 30 && s.length <= 300 && !_skip.hasMatch(s))
+    .where((s) => s.length >= 30 && s.length <= 300 && !_skip.hasMatch(s) && !_shouting(s))
     .toList();
 
 // Smart search pieces: about 3 sentences each (small enough for the search model, big enough to make sense).

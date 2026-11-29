@@ -4,7 +4,6 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import 'brain.dart';
-import 'contact.dart';
 import 'gamy.dart';
 import 'rules.dart';
 import 'store.dart';
@@ -145,9 +144,7 @@ class _ChatState extends State<Chat> {
               if (i != shown)
                 Align(
                   alignment: msgs[i].$1 ? Alignment.centerLeft : Alignment.centerRight,
-                  child: GestureDetector(
-                    onLongPress: msgs[i].$1 && i > 0 ? () => report(context, msgs[i].$2) : null,
-                    child: Container(
+                  child: Container(
                     margin: const EdgeInsets.symmetric(vertical: 3),
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     constraints: const BoxConstraints(maxWidth: 560),
@@ -157,7 +154,6 @@ class _ChatState extends State<Chat> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(msgs[i].$2, style: const TextStyle(fontSize: 13, color: ink)), // light bubble, dark text in both modes
-                  ),
                   ),
                 ),
           ]),
@@ -171,15 +167,8 @@ class _ChatState extends State<Chat> {
             child: Bubble(msgs[shown].$2.isEmpty ? '...' : msgs[shown].$2),
           ),
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            // A bad reply is reported from Settings > Report a problem (Nov 29).
             GestureDetector(onTap: _tapGamy, child: GamySprite(store.moods[0], size: min(narrow ? 150.0 : 230.0, room))),
-            // Report an offensive or wrong reply (Google Play rule for AI-made content), beside Gamy so the
-            // screen doesn't get taller. Older replies: long-press them.
-            if (!busy && shown > 0)
-              IconButton(
-                tooltip: store.t('report'),
-                icon: const Icon(Icons.flag_outlined, size: 20),
-                onPressed: () => report(context, msgs[shown].$2),
-              ),
           ]),
         ],
         Padding(

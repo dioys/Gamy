@@ -368,4 +368,14 @@ void main() {
     expect(pageAbout('Random-access memory', 'random access memory'), isTrue);
     expect(pageAbout(null, 'cell'), isFalse);
   });
+
+  test("a book's legal front matter never becomes a question (Nov 29)", () {
+    const front = 'THE PUBLISHER AND THE AUTHOR MAKE NO REPRESENTATIONS OR WARRANTIES WITH RESPECT TO THE ACCURACY OF THIS WORK.\n'
+        'Limit of Liability/Disclaimer of Warranty: the advice here may not suit every situation.\n'
+        'All trademarks are the property of their respective owners.\n'
+        'A cell is the smallest unit of life that can live on its own.\n'
+        'Liabilities are debts a business owes to others.';
+    expect(sentences(front), ['A cell is the smallest unit of life that can live on its own.', 'Liabilities are debts a business owes to others.'],
+        reason: 'accounting words like "liabilities" are still lessons');
+  });
 }

@@ -15,6 +15,7 @@ String _piText(Rat r) {
 // The exact values students learn for 0°, 30°, 45°, 60°, 90° and their family.
 final _exactValues = [
   (0.0, '0'), (.5, '1/2'), (sqrt1_2, '√2/2'), (sqrt(3) / 2, '√3/2'), (1.0, '1'), (sqrt(3) / 3, '√3/3'), (sqrt(3), '√3'),
+  (2.0, '2'), (sqrt2, '√2'), (2 * sqrt(3) / 3, '2√3/3'),
 ];
 String? _exact(double v) {
   for (final (x, s) in _exactValues) {
@@ -25,10 +26,38 @@ String? _exact(double v) {
 
 double _trig(String fn, double radians) => switch (fn) { 'sin' => sin(radians), 'cos' => cos(radians), _ => tan(radians) };
 
+// All six functions; null where one is undefined (tan 90°, csc 0°…).
+double? _six(String fn, double x) {
+  final s = sin(x), c = cos(x);
+  final (top, bottom) = switch (fn) { 'sin' => (s, 1.0), 'cos' => (c, 1.0), 'tan' => (s, c), 'csc' => (1.0, s), 'sec' => (1.0, c), _ => (c, s) };
+  return bottom.abs() < 1e-9 ? null : top / bottom;
+}
+
+// n√r / d in lowest terms: "3√2/4", "−√3/2", "5/13", "√21".
+String _surd(int n, int r, int d) {
+  if (d < 0) {
+    n = -n;
+    d = -d;
+  }
+  for (var k = 2; k * k <= r; k++) {
+    while (r % (k * k) == 0) {
+      r ~/= k * k;
+      n *= k;
+    }
+  }
+  if (n == 0) return '0';
+  final g = _gcd(n.abs(), d);
+  n ~/= g;
+  d ~/= g;
+  final top = r == 1 ? '${n.abs()}' : '${n.abs() == 1 ? '' : n.abs()}√$r';
+  return '${n < 0 ? '−' : ''}$top${d == 1 ? '' : '/$d'}';
+}
+
 // ----- Angles and radians -----
+// Half the time an exact angle in terms of π (15° steps over two turns), half the time any angle as a decimal.
 Map? _radians(int level) {
-  if (level < 3) {
-    final degrees = 15 * _nz(level == 1 ? 1 : -24, 24), r = _r(degrees, 180);
+  if (level < 3 && _rng.nextBool()) {
+    final degrees = 15 * _nz(level == 1 ? 1 : -48, 48), r = _r(degrees, 180);
     if (level == 1) {
       return {
         'q': '${_l('Change to radians (in terms of π)', 'Gawing radians (gamit ang π)')}: $degrees°',
@@ -44,7 +73,25 @@ Map? _radians(int level) {
       'why': '${_piText(r)} × 180/π = ${_r(degrees).show}°',
     };
   }
-  final radius = _in(2, 20), degrees = _pick(const [30, 40, 45, 60, 72, 90, 120, 135, 150, 210, 240]);
+  if (level == 1) {
+    final degrees = _in(1, 720), v = _rad(degrees);
+    return {
+      'q': '${_l('Change to radians, to 4 decimal places', 'Gawing radians, hanggang 4 decimal places')}: $degrees°',
+      'answer': _dec(v, 4),
+      'hint': _l('Multiply by π/180.', 'I-multiply sa π/180.'),
+      'why': '$degrees × π/180 = ${_dec(v, 4)}',
+    };
+  }
+  if (level == 2) {
+    final radians = _in(10, 628) / 100, v = _deg(radians);
+    return {
+      'q': '${_l('Change', 'Gawing degrees ang')} ${_dec(radians)} ${_l('radians to degrees, to 2 decimal places', 'radians, hanggang 2 decimal places')}.',
+      'answer': _dec(v),
+      'hint': _l('Multiply by 180/π.', 'I-multiply sa 180/π.'),
+      'why': '${_dec(radians)} × 180/π = ${_dec(v)}°',
+    };
+  }
+  final radius = _in(2, 30), degrees = _in(1, 35) * 10;
   final arc = _rng.nextBool(), v = arc ? radius * _rad(degrees) : radius * radius * _rad(degrees) / 2;
   return {
     'q': arc
@@ -104,31 +151,56 @@ Map? _rightTriangle(int level) {
   };
 }
 
-// ----- Unit circle (exact values) -----
+// ----- Unit circle (exact values), reference angles, coterminal angles -----
+const _sixFns = ['sin', 'cos', 'tan', 'csc', 'sec', 'cot'];
+
 Map? _unitCircle(int level) {
-  final fn = _pick(const ['sin', 'cos', 'tan']);
+  if (level == 1 && _rng.nextInt(3) > 0) {
+    final reference = _rng.nextBool();
+    if (reference) {
+      final d = _in(1, 359);
+      if (d % 90 == 0) return null;
+      final ref = switch (d) { < 90 => d, < 180 => 180 - d, < 270 => d - 180, _ => 360 - d };
+      return {
+        'q': '${_l('Find the reference angle of', 'Hanapin ang reference angle ng')} $d°.',
+        'answer': '$ref',
+        'hint': _l('The reference angle is the angle to the nearest part of the x-axis.', 'Ang reference angle ay ang anggulo papunta sa pinakamalapit na bahagi ng x-axis.'),
+        'why': '$d° ${_l('is in Quadrant', 'ay nasa Quadrant')} ${['I', 'II', 'III', 'IV'][d ~/ 90]}: ${switch (d) { < 90 => '$d°', < 180 => '180° − $d°', < 270 => '$d° − 180°', _ => '360° − $d°' }} = $ref°',
+      };
+    }
+    final d = _in(-1080, 1440), co = ((d % 360) + 360) % 360;
+    if (d == co) return null;
+    return {
+      'q': '${_l('Find the angle between 0° and 360° that is coterminal with', 'Hanapin ang anggulo mula 0° hanggang 360° na coterminal sa')} ${_r(d).show}°.',
+      'answer': '$co',
+      'hint': _l('Add or subtract 360° until the angle is between 0° and 360°.', 'Magdagdag o magbawas ng 360° hanggang nasa pagitan ng 0° at 360°.'),
+      'why': '${_r(d).show}° ${d > co ? '−' : '+'} ${(d - co).abs() ~/ 360} × 360° = $co°',
+    };
+  }
+  final fn = _pick(_sixFns);
   final Rat turn; // the angle as a fraction of π
   if (level == 1) {
-    turn = _r(_pick(const [0, 30, 45, 60, 90]), 180);
+    turn = _r(_rng.nextBool() ? 30 * _in(0, 11) : 45 * _in(0, 7), 180);
   } else if (level == 2) {
-    turn = _r(_rng.nextBool() ? 30 * _in(4, 11) : 45 * _in(3, 7), 180);
+    turn = _r(_rng.nextBool() ? 30 * _nz(-24, 24) : 45 * _nz(-16, 16), 180);
   } else {
-    turn = _rng.nextBool() ? _r(_in(-12, 23), 6) : _r(_in(-8, 15), 4);
+    turn = switch (_rng.nextInt(3)) { 0 => _r(_nz(-24, 24), 6), 1 => _r(_nz(-16, 16), 4), _ => _r(_nz(-12, 12), 3) };
   }
-  final degrees = (turn.n * 180 / turn.d).round(), x = turn.n * pi / turn.d;
-  if (fn == 'tan' && cos(x).abs() < 1e-9) return null; // undefined
-  final value = _exact(_trig(fn, x));
+  final degrees = (turn.n * 180 / turn.d).round(), x = turn.n * pi / turn.d, raw = _six(fn, x);
+  if (raw == null) return null; // undefined there
+  final value = _exact(raw);
   if (value == null) return null;
-  final shown = level == 3 ? _piText(turn) : '$degrees°', inTurn = ((degrees % 360) + 360) % 360;
+  final shown = level == 3 ? _piText(turn) : '${_r(degrees).show}°', inTurn = ((degrees % 360) + 360) % 360;
   final ref = switch (inTurn) { < 90 => inTurn, < 180 => 180 - inTurn, < 270 => inTurn - 180, _ => 360 - inTurn };
   final quadrant = inTurn % 90 == 0 ? null : inTurn ~/ 90 + 1;
+  const flip = {'csc': 'sin', 'sec': 'cos', 'cot': 'tan'};
   return {
     'q': '${_l('Give the exact value', 'Ibigay ang eksaktong value')}: $fn $shown',
     'answer': value,
-    'hint': _l('Find the reference angle, then use the sign of the quadrant (All Students Take Calculus).',
-        'Hanapin ang reference angle, tapos gamitin ang sign ng quadrant (All Students Take Calculus).'),
+    'hint': '${_l('Find the reference angle, then use the sign of the quadrant (All Students Take Calculus).', 'Hanapin ang reference angle, tapos gamitin ang sign ng quadrant (All Students Take Calculus).')}'
+        '${flip[fn] == null ? '' : ' $fn = 1 / ${flip[fn]}.'}',
     'why': [
-      if (level == 3) '$shown = $degrees°${inTurn != degrees ? ', ${_l('the same place as', 'kapareho ng')} $inTurn°' : ''}',
+      if (inTurn != degrees || level == 3) '$shown = ${_r(degrees).show}°${inTurn != degrees ? ', ${_l('the same place as', 'kapareho ng')} $inTurn°' : ''}',
       quadrant == null
           ? '$inTurn° ${_l('is on an axis', 'ay nasa axis')}.'
           : '${_l('Quadrant', 'Quadrant')} ${['I', 'II', 'III', 'IV'][quadrant - 1]}, ${_l('reference angle', 'reference angle')} $ref°.',
@@ -138,29 +210,39 @@ Map? _unitCircle(int level) {
 }
 
 // ----- Identities: one ratio and the quadrant give all the others -----
-const _triples = [(3, 4, 5), (4, 3, 5), (5, 12, 13), (12, 5, 13), (8, 15, 17), (15, 8, 17), (7, 24, 25), (20, 21, 29)];
-
+// Any sides, not just 3-4-5 triangles: the other side can be a root (cos θ = √21/5).
 Map? _identities(int level) {
-  final (a, b, c) = _pick(_triples);
-  final quadrant = level == 1 ? 1 : _in(2, 4);
-  final x = _r(quadrant == 1 || quadrant == 4 ? b : -b), y = _r(quadrant <= 2 ? a : -a), r = _r(c);
-  final givenSin = _rng.nextBool(), given = givenSin ? 'sin θ = ${(y / r).show}' : 'cos θ = ${(x / r).show}';
-  final (String ask, Rat answer) = switch (level) {
-    1 => givenSin ? ('cos θ', x / r) : ('sin θ', y / r),
-    2 => ('tan θ', y / x),
-    _ => _rng.nextBool() ? ('sin 2θ', _r(2) * x * y / (r * r)) : ('cos 2θ', (x * x - y * y) / (r * r)),
+  final a = _in(1, 24), c = _in(a + 1, 30), b2 = c * c - a * a;
+  final quadrant = level == 1 ? 1 : _in(2, 4), sy = quadrant <= 2 ? 1 : -1, sx = quadrant == 1 || quadrant == 4 ? 1 : -1;
+  final givenSin = _rng.nextBool(), q = ['I', 'II', 'III', 'IV'][quadrant - 1];
+  // The given ratio's side is a; the other is √b2.
+  final sinT = givenSin ? _surd(sy * a, 1, c) : _surd(sy, b2, c), cosT = givenSin ? _surd(sx, b2, c) : _surd(sx * a, 1, c);
+  final values = {
+    'sin θ': sinT,
+    'cos θ': cosT,
+    'tan θ': givenSin ? _surd(sy * sx * a, b2, b2) : _surd(sy * sx, b2, a),
+    'csc θ': givenSin ? _surd(sy * c, 1, a) : _surd(sy * c, b2, b2),
+    'sec θ': givenSin ? _surd(sx * c, b2, b2) : _surd(sx * c, 1, a),
+    'cot θ': givenSin ? _surd(sx * sy, b2, a) : _surd(sx * sy * a, b2, b2),
+    'sin 2θ': _surd(2 * sy * sx * a, b2, c * c),
+    'cos 2θ': _surd(givenSin ? b2 - a * a : a * a - b2, 1, c * c),
   };
-  final q = ['I', 'II', 'III', 'IV'][quadrant - 1];
+  final ask = switch (level) {
+    1 => givenSin ? 'cos θ' : 'sin θ',
+    2 => _pick(const ['tan θ', 'csc θ', 'sec θ', 'cot θ']),
+    _ => _pick(const ['sin 2θ', 'cos 2θ']),
+  };
+  final given = givenSin ? 'sin θ = $sinT' : 'cos θ = $cosT';
   return {
     'q': '${_l('If', 'Kung')} $given ${_l('and θ is in Quadrant', 'at ang θ ay nasa Quadrant')} $q, ${_l('find', 'hanapin ang')} $ask.',
-    'answer': '$answer',
+    'answer': values[ask]!,
     'hint': level == 3
         ? 'sin 2θ = 2 sin θ cos θ;  cos 2θ = cos²θ − sin²θ'
         : _l('Use sin²θ + cos²θ = 1, then the sign of the quadrant.', 'Gamitin ang sin²θ + cos²θ = 1, tapos ang sign ng quadrant.'),
     'why': [
-      'sin²θ + cos²θ = 1  →  ${givenSin ? 'cos θ = ±√(1 − (${(y / r).show})²)' : 'sin θ = ±√(1 − (${(x / r).show})²)'}',
-      '${_l('In Quadrant', 'Sa Quadrant')} $q: sin θ = ${(y / r).show}, cos θ = ${(x / r).show}',
-      '$ask = ${answer.show}',
+      'sin²θ + cos²θ = 1  →  ${givenSin ? 'cos θ = ±√(1 − ($a/$c)²) = ±${_surd(1, b2, c)}' : 'sin θ = ±√(1 − ($a/$c)²) = ±${_surd(1, b2, c)}'}',
+      '${_l('In Quadrant', 'Sa Quadrant')} $q: sin θ = $sinT, cos θ = $cosT',
+      '$ask = ${values[ask]}',
     ].join('\n'),
   };
 }
@@ -202,51 +284,67 @@ Map? _triangleLaws(int level) {
 }
 
 // ----- Trigonometric equations, 0° ≤ x < 360° -----
-// The equation as written, and the value of the function it leads to.
-const _sinForms = [
-  ('2 {f} x − 1 = 0', .5), ('2 {f} x + 1 = 0', -.5), ('√2 {f} x − 1 = 0', sqrt1_2), ('√2 {f} x + 1 = 0', -sqrt1_2),
-];
+// Built from parts: the function, a multiple angle (sin 2x), an exact value, and how the equation is written
+// ("4 sin x − 2 = 0", "2 sin x + 3 = 4", "4 sin x = 2√3"). The value is num·√rad/den.
+final _eqValues = {
+  'sin': [(0.0, 0, 1, 1), (.5, 1, 1, 2), (-.5, -1, 1, 2), (1.0, 1, 1, 1), (-1.0, -1, 1, 1), (sqrt1_2, 1, 2, 2), (-sqrt1_2, -1, 2, 2), (sqrt(3) / 2, 1, 3, 2), (-sqrt(3) / 2, -1, 3, 2)],
+  'tan': [(0.0, 0, 1, 1), (1.0, 1, 1, 1), (-1.0, -1, 1, 1), (sqrt(3), 1, 3, 1), (-sqrt(3), -1, 3, 1), (sqrt(3) / 3, 1, 3, 3), (-sqrt(3) / 3, -1, 3, 3)],
+};
 
-List<int> _anglesWhere(String fn, double value) =>
-    [for (var d = 0; d < 360; d += 15) if (fn != 'tan' || cos(_rad(d)).abs() > 1e-9) if ((_trig(fn, _rad(d)) - value).abs() < 1e-9) d];
+// Every angle in one turn (steps of 2.5°, enough for 2x and 3x) where fn(n·x) has the value.
+List<double> _anglesWhere(String fn, double value, [int n = 1]) => [
+      for (var i = 0; i < 144; i++)
+        if (_six(fn, _rad(n * i * 2.5)) case final v? when (v - value).abs() < 1e-9) i * 2.5
+    ];
+
+String _deg1(double d) => _dec(d, 1);
 
 Map? _trigEquation(int level) {
-  final fn = _rng.nextBool() ? 'sin' : 'cos';
   final String equation, step;
-  final List<int> angles;
-  if (level == 1) {
-    final forms = [..._sinForms, ('2 {f} x − √3 = 0', sqrt(3) / 2), ('2 {f} x + √3 = 0', -sqrt(3) / 2)];
-    final (text, value) = _pick(forms);
-    equation = text.replaceAll('{f}', fn);
-    angles = _anglesWhere(fn, value);
-    step = '$fn x = ${_exact(value)}';
-  } else if (level == 2) {
-    final (text, value) = _pick([
-      ('tan x − 1 = 0', 1.0), ('tan x + 1 = 0', -1.0), ('tan x − √3 = 0', sqrt(3)), ('tan x + √3 = 0', -sqrt(3)),
-      ('3 tan x − √3 = 0', sqrt(3) / 3), ('3 tan x + √3 = 0', -sqrt(3) / 3),
-    ]);
-    equation = text;
-    angles = _anglesWhere('tan', value);
-    step = 'tan x = ${_exact(value)}';
+  final List<double> angles;
+  if (level < 3) {
+    final fn = level == 1 ? _pick(const ['sin', 'cos']) : _pick(const ['sin', 'cos', 'tan']);
+    final n = level == 1 ? 1 : (fn == 'tan' ? _in(1, 2) : _in(2, 3));
+    final (value, top, rad, den) = _pick(_eqValues[fn == 'cos' ? 'sin' : fn]!);
+    final m = _in(1, 4), a = den * m, fx = n == 1 ? '$fn x' : '$fn ${n}x';
+    if (rad == 1) {
+      final b = _in(-9, 9), right = top * m + b;
+      equation = _rng.nextBool() ? '${_sum([(_r(a), fx), (_r(b - right), '')])} = 0' : '${_sum([(_r(a), fx), (_r(b), '')])} = ${_r(right).show}';
+    } else {
+      final k = top * m, root = '${k.abs() == 1 ? '' : k.abs()}√$rad';
+      equation = _rng.nextBool() ? '${_term(_r(a), fx)} = ${k < 0 ? '−' : ''}$root' : '${_term(_r(a), fx)} ${k < 0 ? '+' : '−'} $root = 0';
+    }
+    angles = _anglesWhere(fn, value, n);
+    step = '$fx = ${_exact(value)}${n == 1 ? '' : '  (${_l('so', 'kaya')} ${n}x ${_l('goes around', 'umiikot nang')} $n ${_l('times', 'beses')})'}';
   } else {
-    // 4s² − 4(u + v)s + 4uv = 0 has s = u or s = v
+    // A quadratic in sin x or cos x with roots u and v, sometimes written with the other function squared
+    // (sin²x = 1 − cos²x), and multiplied through by m.
+    final fn = _pick(const ['sin', 'cos']), other = fn == 'sin' ? 'cos' : 'sin';
     const values = [-1.0, -.5, 0.0, .5, 1.0];
     final u = _pick(values), v = _pick(values);
     if (u == v) return null;
-    final k = [4, (-4 * (u + v)).round(), (4 * u * v).round()], g = _gcd(_gcd(k[0], k[1]), k[2]);
-    equation = '${_sum([(_r(k[0] ~/ g), '$fn² x'), (_r(k[1] ~/ g), '$fn x'), (_r(k[2] ~/ g), '')])} = 0';
+    final k = [4, (-4 * (u + v)).round(), (4 * u * v).round()], g = _gcd(_gcd(k[0], k[1]), k[2]), m = _in(1, 5);
+    final a = _r(m * k[0] ~/ g), b = _r(m * k[1] ~/ g), c = _r(m * k[2] ~/ g);
+    equation = switch (_rng.nextInt(3)) {
+      0 => '${_sum([(a, '$fn² x'), (b, '$fn x'), (c, '')])} = 0',
+      1 => '${_sum([(a, '$fn² x'), (b, '$fn x')])} = ${(-c).show}',
+      _ => '${_sum([(-a, '$other² x'), (b, '$fn x'), (a + c, '')])} = 0',
+    };
     angles = {..._anglesWhere(fn, u), ..._anglesWhere(fn, v)}.toList()..sort();
-    step = '${_l('It factors like a quadratic', 'Nafa-factor ito tulad ng quadratic')}: $fn x = ${_exact(u)} ${_l('or', 'o')} $fn x = ${_exact(v)}';
+    step = [
+      if (equation.contains('$other²')) '$other² x = 1 − $fn² x  →  ${_sum([(a, '$fn² x'), (b, '$fn x'), (c, '')])} = 0',
+      '${_l('It factors like a quadratic', 'Nafa-factor ito tulad ng quadratic')}: $fn x = ${_exact(u)} ${_l('or', 'o')} $fn x = ${_exact(v)}',
+    ].join('\n');
   }
   if (angles.isEmpty) return null;
-  final answer = angles.join(', ');
+  final answer = angles.map(_deg1).join(', ');
   return {
     'q': '${_l('Solve for 0° ≤ x < 360°. Give every answer in degrees', 'Lutasin para sa 0° ≤ x < 360°. Ibigay ang lahat ng sagot sa degrees')}: $equation',
     'answer': answer,
     'check': 'set',
     'hint': _l('Get the trig function alone, then find every angle in one turn with that value.',
         'Ihiwalay ang trig function, tapos hanapin ang lahat ng anggulo sa isang ikot na may ganoong value.'),
-    'why': '$step\nx = ${angles.map((a) => '$a°').join(', ')}',
+    'why': '$step\nx = ${angles.map((a) => '${_deg1(a)}°').join(', ')}',
   };
 }
 
@@ -350,14 +448,19 @@ Map? _parabola(int level) {
   }
   final p = _nz(-5, 5);
   if (level == 2) {
-    final up = _rng.nextBool();
+    // Vertex anywhere: (x − h)² = 4p(y − k) or (y − k)² = 4p(x − h)
+    final up = _rng.nextBool(), h = _in(-6, 6), k = _in(-6, 6), pp = _nz(-12, 12);
+    String side(String v, int at) => at == 0 ? v : '($v ${at > 0 ? '−' : '+'} ${at.abs()})';
+    final eq = up ? '${_shift('x', h)} = ${_term(_r(4 * pp), '')}${side('y', k)}' : '${_shift('y', k)} = ${_term(_r(4 * pp), '')}${side('x', h)}';
     return {
-      'q': '${_l('Find the focus of', 'Hanapin ang focus ng')} ${up ? 'x² = ${_term(_r(4 * p), 'y')}' : 'y² = ${_term(_r(4 * p), 'x')}'}. '
-          '${_l('Answer as (x, y)', 'Isagot bilang (x, y)')}.',
-      'answer': up ? '(0, ${_r(p).show})' : '(${_r(p).show}, 0)',
+      'q': '${_l('Find the focus of', 'Hanapin ang focus ng')} $eq. ${_l('Answer as (x, y)', 'Isagot bilang (x, y)')}.',
+      'answer': up ? '(${_r(h).show}, ${_r(k + pp).show})' : '(${_r(h + pp).show}, ${_r(k).show})',
       'check': 'pair',
-      'hint': up ? 'x² = 4py ${_l('has its focus at', 'ay may focus sa')} (0, p).' : 'y² = 4px ${_l('has its focus at', 'ay may focus sa')} (p, 0).',
-      'why': '4p = ${_r(4 * p).show}  →  p = ${_r(p).show}',
+      'hint': up
+          ? '(x − h)² = 4p(y − k) ${_l('has its vertex at (h, k) and focus at', 'ay may vertex sa (h, k) at focus sa')} (h, k + p).'
+          : '(y − k)² = 4p(x − h) ${_l('has its vertex at (h, k) and focus at', 'ay may vertex sa (h, k) at focus sa')} (h + p, k).',
+      'why': '${_l('Vertex', 'Vertex')} (${_r(h).show}, ${_r(k).show}); 4p = ${_r(4 * pp).show}  →  p = ${_r(pp).show}\n'
+          '${_l('Focus', 'Focus')}: ${up ? '(${_r(h).show}, ${_r(k + pp).show})' : '(${_r(h + pp).show}, ${_r(k).show})'}',
     };
   }
   final h = _in(-6, 6), k = _in(-6, 6);
@@ -377,6 +480,24 @@ Map? _parabola(int level) {
 const _ellipses = [(5, 4, 3), (5, 3, 4), (10, 8, 6), (10, 6, 8), (13, 12, 5), (13, 5, 12), (17, 15, 8), (17, 8, 15)];
 
 Map? _ellipse(int level) {
+  if (level < 3) {
+    final a = _in(2, 12), b = _in(1, a - 1), wide = _rng.nextBool(), h = _rng.nextBool() ? _in(-6, 6) : 0, k = _rng.nextBool() ? _in(-6, 6) : 0;
+    final eq = '${_shift('x', h)}/${(wide ? a : b) * (wide ? a : b)} + ${_shift('y', k)}/${(wide ? b : a) * (wide ? b : a)} = 1';
+    final c = _surd(1, a * a - b * b, 1), base = 'c² = a² − b² = ${a * a} − ${b * b} = ${a * a - b * b}  →  c = $c';
+    return level == 1
+        ? {
+            'q': '${_l('Find the distance from the center to each focus (c) of', 'Hanapin ang layo ng center sa bawat focus (c) ng')} $eq.',
+            'answer': c,
+            'hint': _l('For an ellipse, c² = a² − b² (a² is the bigger number).', 'Sa ellipse, c² = a² − b² (ang a² ang mas malaking numero).'),
+            'why': base,
+          }
+        : {
+            'q': '${_l('Find the eccentricity of', 'Hanapin ang eccentricity ng')} $eq.',
+            'answer': _surd(1, a * a - b * b, a),
+            'hint': 'e = c / a, ${_l('with', 'kung saan')} c² = a² − b².',
+            'why': '$base\ne = c / a = ${_surd(1, a * a - b * b, a)}',
+          };
+  }
   final (a, b, c) = _pick(_ellipses);
   final wide = _rng.nextBool(), h = level == 3 ? _in(-6, 6) : 0, k = level == 3 ? _in(-6, 6) : 0;
   final x = '${_shift('x', h)}/${(wide ? a : b) * (wide ? a : b)}', y = '${_shift('y', k)}/${(wide ? b : a) * (wide ? b : a)}';
@@ -413,6 +534,27 @@ Map? _ellipse(int level) {
 const _hyperbolas = [(3, 4, 5), (4, 3, 5), (5, 12, 13), (12, 5, 13), (6, 8, 10), (8, 6, 10), (8, 15, 17), (15, 8, 17)];
 
 Map? _hyperbola(int level) {
+  if (level < 3) {
+    final a = _in(1, 12), b = _in(1, 12), wide = _rng.nextBool(), h = _rng.nextBool() ? _in(-6, 6) : 0, k = _rng.nextBool() ? _in(-6, 6) : 0;
+    final first = wide ? '${_shift('x', h)}/${a * a}' : '${_shift('y', k)}/${a * a}';
+    final second = wide ? '${_shift('y', k)}/${b * b}' : '${_shift('x', h)}/${b * b}';
+    final eq = '$first − $second = 1', c = _surd(1, a * a + b * b, 1);
+    if (level == 1) {
+      return {
+        'q': '${_l('Find the distance from the center to each focus (c) of', 'Hanapin ang layo ng center sa bawat focus (c) ng')} $eq.',
+        'answer': c,
+        'hint': _l('For a hyperbola, c² = a² + b².', 'Sa hyperbola, c² = a² + b².'),
+        'why': 'c² = a² + b² = ${a * a} + ${b * b} = ${a * a + b * b}  →  c = $c',
+      };
+    }
+    final m = wide ? _r(b, a) : _r(a, b);
+    return {
+      'q': '${_l('Find the positive slope of the asymptotes of', 'Hanapin ang positive na slope ng asymptotes ng')} $eq.',
+      'answer': '$m',
+      'hint': wide ? 'x²/a² − y²/b² = 1: y − k = ±(b/a)(x − h)' : 'y²/a² − x²/b² = 1: y − k = ±(a/b)(x − h)',
+      'why': wide ? 'b / a = $b/$a = ${m.show}' : 'a / b = $a/$b = ${m.show}',
+    };
+  }
   final (a, b, c) = _pick(_hyperbolas);
   final wide = _rng.nextBool(), h = level == 3 ? _in(-6, 6) : 0, k = level == 3 ? _in(-6, 6) : 0;
   final first = wide ? '${_shift('x', h)}/${a * a}' : '${_shift('y', k)}/${a * a}';

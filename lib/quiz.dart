@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 
 import 'algebra.dart';
 import 'brain.dart';
-import 'contact.dart';
 import 'gamy.dart';
 import 'paywall.dart';
 import 'rules.dart';
@@ -205,6 +204,7 @@ class _QuizState extends State<Quiz> {
               : solveItems(text, count);
       final list = type == 'match' ? _matching(items) : [for (final m in items) ?_question(m)];
       if (list.isEmpty) throw 'bad_quiz';
+      if (type == 'solve') store.remember(items.map(problemKey)); // so the next quiz has new problems
       store.useItems(list.length); // counts toward the free weekly 70
       setState(() {
         subject = folder;
@@ -291,8 +291,10 @@ class _QuizState extends State<Quiz> {
     for (var i = 0; i < quiz.length; i++) {
       final q = quiz[i];
       if (_ok(i) || q.topic.isEmpty) continue;
+      // The page with exactly that title first (problem packs give the real title), then a search.
       // Only a page about the term itself (Nov 24: "Nostrils" got "Barbel (zoology)").
-      var page = await wiki('${q.topic} $subjectName', sentences: 2);
+      var page = await wiki(q.topic, sentences: 2, exact: true);
+      if (!pageAbout(page?.title, q.topic)) page = await wiki('${q.topic} $subjectName', sentences: 2);
       if (!pageAbout(page?.title, q.topic)) page = await wiki(q.topic, sentences: 2);
       if (!mounted || qs != quiz) return; // the student left this quiz
       if (page == null || !pageAbout(page.title, q.topic)) continue;
@@ -510,15 +512,6 @@ class _QuizState extends State<Quiz> {
               Text(cleanReply(more[i]!.text), style: const TextStyle(fontSize: 12)),
             ],
           ],
-          if (review)
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                icon: const Icon(Icons.flag_outlined, size: 18),
-                label: Text(t('report')),
-                onPressed: () => report(context, '${q.q}\nGamy\'s answer: ${q.answer}\nExplanation: ${q.why}'),
-              ),
-            ),
         ]),
       ),
     );

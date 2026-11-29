@@ -26,6 +26,8 @@ class Formula {
 // [fn]: inside a function like f(x), "x" is the variable, never "times".
 List<String>? _tokens(String s, {bool fn = false}) {
   s = s.replaceAll(RegExp(r'[×·∙✕]'), '*');
+  // "3.01e23", "2.5E-4": the computer way to write × 10^ (Nov 29)
+  s = s.replaceAllMapped(RegExp(r'(\d)[eE]([+-]?\d+)\b'), (m) => '${m[1]}*10^(${m[2]!.replaceFirst('+', '')})');
   if (!fn) s = s.replaceAll(RegExp(r'\s+x\s+'), ' * '); // "I x R": x between spaces means "times"
   s = s
       .replaceAll('÷', '/')
@@ -911,6 +913,49 @@ bool radicalOk(String typed, String answer) {
   return !RegExp(r'/\s*\(?\s*\d*\s*(?:√|sqrt)').hasMatch(typed);
 }
 
+// The same chemical formula, in any order and with or without small subscripts: "C2H6O" = "H6C2O" = "C₂H₆O".
+bool formulaOk(String typed, String answer) {
+  Map<String, int>? count(String f) {
+    f = f.replaceAll(' ', '').replaceAllMapped(RegExp('[₀-₉]'), (m) => '${m[0]!.codeUnitAt(0) - 0x2080}');
+    if (!RegExp(r'^(?:[A-Z][a-z]?\d*)+$').hasMatch(f)) return null;
+    final out = <String, int>{};
+    for (final m in RegExp(r'([A-Z][a-z]?)(\d*)').allMatches(f)) {
+      out[m[1]!] = (out[m[1]!] ?? 0) + (m[2]!.isEmpty ? 1 : int.parse(m[2]!));
+    }
+    return out;
+  }
+
+  final a = count(typed), b = count(answer);
+  return a != null && b != null && a.length == b.length && b.entries.every((e) => a[e.key] == e.value);
+}
+
+// An antiderivative: right up to a constant, so "x² + 5 + C" and "x² + C" both match "x² + C" (Nov 29).
+// The "+ C" itself may be left off.
+bool plusCOk(String typed, String answer) {
+  String strip(String s) => s.replaceFirst(RegExp(r'\s*[+]\s*[CcK]\s*$'), '');
+  final a = readExpression(strip(typed)), b = readExpression(strip(answer));
+  if (a == null || b == null || a.names.any((n) => !b.names.contains(n))) return false;
+  try {
+    double? gap;
+    for (final x in const [-1.3, 0.4, 0.9, 1.7]) {
+      final v = {for (final n in b.names) n: x}, d = a.calc(v) - b.calc(v);
+      if (!d.isFinite) return false;
+      gap ??= d;
+      if ((d - gap).abs() > max(b.calc(v).abs() * 1e-6, 1e-6)) return false;
+    }
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+// A truth value in either language: "True", "T", "Tama" / "False", "F", "Mali".
+bool? _truth(String s) => switch (s.trim().toLowerCase()) {
+      'true' || 't' || 'tama' || 'totoo' => true,
+      'false' || 'f' || 'mali' => false,
+      _ => null,
+    };
+
 // Is a typed answer right? [check] says how the problem wants it checked (packs in algebra.dart):
 // num: a number within 1%; expr: the same expression; pair: numbers in order; set: numbers in any order;
 // ineq: an inequality; factor: the same expression written as a product; expanded: with no brackets;
@@ -925,6 +970,10 @@ bool checkAnswer(String check, String typed, String answer) => switch (check) {
       'expanded' => exprOk(typed, answer) && !typed.contains('('),
       'simple' => exprOk(typed, answer) && !RegExp(r'[\^²³]').hasMatch(typed),
       'radical' => radicalOk(typed, answer),
+      'truth' => _truth(typed) != null && _truth(typed) == _truth(answer),
+      'exact' => numberOf(typed) != null && (numberOf(typed)! - numberOf(answer)!).abs() <= numberOf(answer)!.abs() * 1e-9 + 1e-12,
+      'formula' => formulaOk(typed, answer),
+      'plusc' => plusCOk(typed, answer),
       _ => numberOk(typed, answer),
     };
 

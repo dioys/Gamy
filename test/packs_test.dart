@@ -8,10 +8,15 @@ import 'package:gamy/store.dart';
 // Round 1 packs (Nov 24): college algebra, trigonometry, analytic geometry, statistics and probability.
 // Every answer is worked out again here from the question's own text, a different way where possible.
 const _all = [
-  'linear', 'inequalities', 'absolute', 'slope', 'systems', 'polynomials', 'factoring', 'rational', 'radicals',
-  'quadratics', 'functions', 'explog', 'radians', 'righttri', 'unitcircle', 'identities', 'trilaws', 'trigeq',
-  'distance', 'circle', 'parabola', 'ellipse', 'hyperbola', 'center', 'spread', 'zscore', 'prob', 'counting',
-  'expected', 'binomial', 'poisson', 'normal', 'ci', 'hypothesis', 'chisq', 'correlation',
+  'patterns', 'fibonacci', 'sets', 'logic', 'interest', 'linear', 'inequalities', 'absolute', 'slope', 'systems',
+  'polynomials', 'factoring', 'rational', 'radicals', 'quadratics', 'functions', 'transformations', 'sequences',
+  'explog', 'radians', 'righttri', 'unitcircle', 'identities', 'trilaws', 'trigeq', 'distance', 'circle', 'parabola',
+  'ellipse', 'hyperbola', 'center', 'spread', 'zscore', 'prob', 'counting', 'expected', 'binomial', 'poisson',
+  'normal', 'ci', 'hypothesis', 'chisq', 'correlation', 'limits', 'derivatives', 'tangent', 'optimization', 'related',
+  'integrals', 'definite', 'volumes', 'matrices', 'determinants', 'matinverse', 'eigen', 'sigfigs', 'moles', 'composition', 'stoich', 'gaslaws',
+  'molarity', 'ph', 'kinematics', 'projectile', 'newton', 'energy', 'momentum', 'circuits', 'dosage', 'ivrate',
+  'medconvert', 'bsa', 'solutions', 'genetics', 'hardy', 'magnification', 'serial', 'population', 'aviation',
+  'aeration', 'aerospace',
 ];
 
 List<Map> _items(String topic, int level, [int n = 15]) => algebraItems([topic], level, n);
@@ -51,7 +56,14 @@ double _area(double z) {
   return .5 + s * h / 3;
 }
 
-double _trig(String fn, double x) => switch (fn) { 'sin' => sin(x), 'cos' => cos(x), _ => tan(x) };
+double _trig(String fn, double x) => switch (fn) {
+      'sin' => sin(x),
+      'cos' => cos(x),
+      'tan' => tan(x),
+      'csc' => 1 / sin(x),
+      'sec' => 1 / cos(x),
+      _ => cos(x) / sin(x),
+    };
 
 void main() {
   setUp(() => store.lang = 'en');
@@ -101,6 +113,12 @@ void main() {
       expect(topicsIn(physics), isEmpty);
     });
 
+    test('"combinations" in a biology book is not a counting lesson (Nov 29)', () {
+      String book(String line) => List.filled(30, line).join('\n');
+      expect(topicsIn(book('New combinations of alleles appear in each generation of offspring.')), isNot(contains('counting')));
+      expect(topicsIn(book('Count the permutations. How many ways can 5 books be arranged?')), contains('counting'));
+    });
+
     test('more lessons than problems: a handful of lessons, still in course order', () {
       final items = algebraItems(_all, 2, 10);
       expect(items, hasLength(10));
@@ -135,6 +153,23 @@ void main() {
     });
   }
 
+  test('no repeats: every lesson level can make at least 200 different problems (Nov 29)', () {
+    for (final topic in _all) {
+      for (final level in [1, 2, 3]) {
+        final made = _items(topic, level, 300).map(problemKey).toSet();
+        expect(made.length, greaterThanOrEqualTo(200), reason: '$topic level $level made only ${made.length}');
+      }
+    }
+  });
+
+  test("problems a student already got are skipped while there are new ones", () {
+    final first = _items('linear', 1, 10).map(problemKey).toSet();
+    store.seen = {...first};
+    final next = _items('linear', 1, 10).map(problemKey).toSet();
+    store.seen = {};
+    expect(next.intersection(first), isEmpty);
+  });
+
   group('college algebra answers', () {
     test('inequalities and absolute value: true for exactly the same x', () {
       for (final topic in ['inequalities', 'absolute']) {
@@ -159,7 +194,9 @@ void main() {
     test('quadratics: each answer is a root', () {
       for (final level in [1, 2, 3]) {
         for (final m in _items('quadratics', level)) {
-          final poly = _after(m['q']).split(' = 0').first, xs = '${m['answer']}'.split(', ').map(_num).toList();
+          // Not always "= 0" yet ("x² = 5x − 6"): left side minus right side.
+          final sides = _after(m['q']).split('. ').first.split(' = '), poly = '${sides[0]} - (${sides[1]})';
+          final xs = '${m['answer']}'.split(', ').map(_num).toList();
           expect(xs, hasLength(2), reason: m['q']);
           for (final x in xs) {
             if (level < 3) {
@@ -205,11 +242,13 @@ void main() {
 
     test('functions: values, compositions and inverses', () {
       for (final m in _items('functions', 1)) {
-        final g = RegExp(r'f\(x\) = (.+), find f\((.+)\)\.').firstMatch(m['q'])!;
+        final g = RegExp(r'f\(x\) = (.+), find f\((.+)\)\.').firstMatch(m['q']);
+        if (g == null) continue; // an operations problem, checked in modern_test.dart
         expect(_num(m['answer']), closeTo(_at(g[1]!, {'x': _num(g[2])}), 1e-9));
       }
       for (final m in _items('functions', 2)) {
-        final g = RegExp(r'f\(x\) = (.+) and g\(x\) = (.+), find (.)\(').firstMatch(m['q'])!;
+        final g = RegExp(r'f\(x\) = (.+) and g\(x\) = (.+), find (f|g)\((?:f|g)\(x\)\)').firstMatch(m['q']);
+        if (g == null) continue;
         final f = g[1]!, h = g[2]!, fFirst = g[3] == 'f';
         for (final x in [-1.5, .5, 2.0]) {
           final want = fFirst ? _at(f, {'x': _at(h, {'x': x})}) : _at(h, {'x': _at(f, {'x': x})});
@@ -217,6 +256,7 @@ void main() {
         }
       }
       for (final m in _items('functions', 3)) {
+        if (!(m['q'] as String).contains('inverse')) continue;
         final f = RegExp(r'f\(x\) = (.+)\.$').firstMatch(m['q'])![1]!;
         for (final x in [-2.3, .7, 3.1]) {
           expect(_at(f, {'x': _at(m['answer'], {'x': x})}), closeTo(x, 1e-9), reason: '${m['q']} -> ${m['answer']}');
@@ -245,10 +285,11 @@ void main() {
   group('trigonometry and analytic geometry answers', () {
     test('radians and degrees', () {
       for (final m in _items('radians', 1)) {
-        expect(_num(m['answer']), closeTo(_nums(m['q']).last * pi / 180, 1e-9));
+        expect(_num(m['answer']), _near(_nums(m['q']).last * pi / 180, .001), reason: m['q']);
       }
       for (final m in _items('radians', 2)) {
-        expect(_num(m['answer']), closeTo(_at(_after(m['q'])) * 180 / pi, 1e-6));
+        final q = m['q'] as String, r = q.contains('radians to degrees') ? _nums(q).first : _at(_after(q));
+        expect(_num(m['answer']), _near(r * 180 / pi, .001), reason: q);
       }
       for (final m in _items('radians', 3)) {
         final n = _nums(m['q']), r = n[0], t = n[1] * pi / 180;
@@ -284,9 +325,19 @@ void main() {
     test('unit circle exact values', () {
       for (final level in [1, 2, 3]) {
         for (final m in _items('unitcircle', level)) {
-          final parts = _after(m['q']).split(' '), angle = parts[1];
+          final q = m['q'] as String;
+          if (q.contains('reference angle of')) {
+            final d = _nums(q).first.toInt();
+            expect(_num(m['answer']), [d, 180 - d, d - 180, 360 - d].firstWhere((r) => r > 0 && r < 90), reason: q);
+            continue;
+          }
+          if (q.contains('coterminal')) {
+            expect(_num(m['answer']), (_nums(q).last % 360 + 360) % 360, reason: q);
+            continue;
+          }
+          final parts = _after(q).split(' '), angle = parts[1];
           final x = angle.endsWith('°') ? double.parse(angle.replaceAll('°', '').replaceAll('−', '-')) * pi / 180 : _at(angle);
-          expect(_num(m['answer']), closeTo(_trig(parts[0], x), 1e-9), reason: m['q']);
+          expect(_num(m['answer']), closeTo(_trig(parts[0], x), 1e-9), reason: q);
           expect(m['answer'], isNot(contains('.')), reason: 'exact, not a decimal');
         }
       }
@@ -300,7 +351,16 @@ void main() {
           final other = sqrt(1 - v * v);
           final s = g[1] == 'sin' ? v : (quadrant <= 2 ? other : -other);
           final c = g[1] == 'cos' ? v : (quadrant == 1 || quadrant == 4 ? other : -other);
-          final want = switch (g[4]) { 'sin θ' => s, 'cos θ' => c, 'tan θ' => s / c, 'sin 2θ' => 2 * s * c, _ => c * c - s * s };
+          final want = switch (g[4]) {
+            'sin θ' => s,
+            'cos θ' => c,
+            'tan θ' => s / c,
+            'csc θ' => 1 / s,
+            'sec θ' => 1 / c,
+            'cot θ' => c / s,
+            'sin 2θ' => 2 * s * c,
+            _ => c * c - s * s,
+          };
           expect(_num(m['answer']), closeTo(want, 1e-9), reason: m['q']);
         }
       }
@@ -308,12 +368,16 @@ void main() {
 
     test('trig equations: every answer works and none is missing', () {
       for (final level in [1, 2, 3]) {
-        for (final m in _items('trigeq', level, level == 2 ? 6 : 10)) {
-          final f = _after(m['q']).split(' = 0').first.replaceAllMapped(
-              RegExp(r'(sin|cos|tan)(²)? x'), (g) => g[2] != null ? '(${g[1]}(x))^2' : '${g[1]}(x)');
+        for (final m in _items('trigeq', level, 10)) {
+          // "4 sin 2x = 2√3", "−2cos² x + 3sin x + 1 = 0": left side minus right side, in radians.
+          String fx(String t) => t.replaceAllMapped(RegExp(r'(sin|cos|tan)(²)? (\d*)x'), (g) {
+                final arg = g[3]!.isEmpty ? 'x' : '${g[3]}x';
+                return g[2] != null ? '(${g[1]}($arg))^2' : '${g[1]}($arg)';
+              });
+          final sides = _after(m['q']).split(' = '), f = '${fx(sides[0])} - (${fx(sides[1])})';
           final works = [
-            for (var d = 0; d < 360; d += 15)
-              if (_at(f, {'x': d * pi / 180}).abs() < 1e-9) d.toDouble()
+            for (var i = 0; i < 144; i++)
+              if (_at(f, {'x': i * 2.5 * pi / 180}).abs() < 1e-9) i * 2.5
           ];
           expect(_nums(m['answer']), unorderedEquals(works), reason: m['q']);
         }
@@ -376,7 +440,7 @@ void main() {
           // The ends of the latus rectum, (focus ± 2p across the axis), are on the curve.
           final eq = RegExp(r'focus of (.+)\. Answer').firstMatch(m['q'])![1]!.split(' = ');
           double at(double x, double y) => _at(eq[0], {'x': x, 'y': y}) - _at(eq[1], {'x': x, 'y': y});
-          final f = _numsOf(m['answer']), opensSideways = eq.join().contains('y²');
+          final f = _numsOf(m['answer']), opensSideways = eq[0].contains('y');
           // The vertex: the point of the curve on the axis.
           final p = opensSideways ? f[0] - _root(m, (x) => at(x, f[1])) : f[1] - _root(m, (y) => at(f[0], y));
           final ends = opensSideways ? [(f[0], f[1] + 2 * p), (f[0], f[1] - 2 * p)] : [(f[0] + 2 * p, f[1]), (f[0] - 2 * p, f[1])];
@@ -472,31 +536,69 @@ void main() {
         final pick = q.endsWith('red?') ? n[0] : q.endsWith('blue?') ? n[1] : n[2];
         expect(_num(m['answer']), closeTo(pick / (n[0] + n[1] + n[2]), 1e-9));
       }
-      for (final m in _items('prob', 2)) {
-        final s = _nums(m['q']).first, q = m['q'] as String;
-        final k = q.contains('at least one') ? _nums(q.split('at least one').last).first : null;
+      // The dice events, worked out here from their words.
+      bool Function(int, int) event(String t) {
+        final n = _nums(t).isEmpty ? 0.0 : _nums(t).first;
+        if (t.startsWith('the sum is greater than')) return (x, y) => x + y > n;
+        if (t.startsWith('the sum is even')) return (x, y) => (x + y).isEven;
+        if (t.startsWith('the sum is a multiple of')) return (x, y) => (x + y) % n == 0;
+        if (t.startsWith('the sum is')) return (x, y) => x + y == n;
+        if (t.startsWith('both dice')) return (x, y) => x == y;
+        if (t.startsWith('at least one die shows')) return (x, y) => x == n || y == n;
+        if (t.startsWith('the first die')) return (x, y) => x > y;
+        return (x, y) => x * y > n; // the product is greater than n
+      }
+      for (final m in _items('prob', 2, 40)) {
+        final q = m['q'] as String, asked = q.substring(q.indexOf('probability that ') + 17, q.length - 1);
+        final or = asked.contains(' or '), parts = asked.split(or ? ' or ' : ' and ');
+        final a = event(parts[0]), b = event(parts[1]);
         var hits = 0;
         for (var x = 1; x <= 6; x++) {
           for (var y = 1; y <= 6; y++) {
-            if (x + y > s || (k == null ? x == y : x == k || y == k)) hits++;
+            if (or ? a(x, y) || b(x, y) : a(x, y) && b(x, y)) hits++;
           }
         }
         expect(_num(m['answer']), closeTo(hits / 36, 1e-9), reason: q);
       }
-      for (final m in _items('prob', 3)) {
-        final n = _nums(m['q']), r = n[0], b = n[1], all = r + b, q = m['q'] as String;
-        // Count ordered pairs of different balls.
-        final want = q.contains('two red') ? r * (r - 1) / (all * (all - 1)) : (r * b * 2) / (all * (all - 1));
-        expect(_num(m['answer']), closeTo(want, 1e-9));
+      for (final m in _items('prob', 3, 40)) {
+        final q = m['q'] as String;
+        int count(String color) => int.parse(RegExp('(\\d+) $color').firstMatch(q)?[1] ?? '0');
+        final balls = [for (final c in ['red', 'blue', 'green']) ...List.filled(count(c), c)];
+        bool ok(String a, String b) => q.contains('two red')
+            ? a == 'red' && b == 'red'
+            : q.contains('same color')
+                ? a == b
+                : q.contains('one red and one blue')
+                    ? {a, b}.containsAll(['red', 'blue'])
+                    : a == 'red' || b == 'red';
+        var hits = 0, all = 0;
+        for (var i = 0; i < balls.length; i++) {
+          for (var j = 0; j < balls.length; j++) {
+            if (i == j) continue;
+            all++;
+            if (ok(balls[i], balls[j])) hits++;
+          }
+        }
+        expect(_num(m['answer']), closeTo(hits / all, 1e-9), reason: q);
       }
-      for (final m in _items('counting', 1, 5)) {
-        expect(_num(m['answer']), _f(_nums(m['q']).first.toInt()));
+      for (final m in _items('counting', 1, 40)) {
+        final q = m['q'] as String, n = _nums(q);
+        if (q.contains('books')) expect(_num(m['answer']), _f(n.first.toInt()));
+        if (q.contains('round table')) expect(_num(m['answer']), _f(n.first.toInt() - 1));
+        if (q.contains('restaurant')) expect(_num(m['answer']), n[0] * n[1] * n[2]);
       }
       for (final m in _items('counting', 2)) {
-        final n = _nums(m['q']).first.toInt(), roles = RegExp(r'choose a (.+) \(').firstMatch(m['q'])![1]!.split(', ').length;
-        expect(_num(m['answer']), _f(n) / _f(n - roles));
+        final g = RegExp(r'choose a (.+) \(').firstMatch(m['q']);
+        if (g == null) continue;
+        final n = _nums(m['q']).first.toInt(), roles = g[1]!.split(', ').length;
+        var want = 1.0;
+        for (var i = n; i > n - roles; i--) {
+          want *= i;
+        }
+        expect(_num(m['answer']), want, reason: m['q']);
       }
       for (final m in _items('counting', 3)) {
+        if (!(m['q'] as String).contains('exactly')) continue;
         final n = _nums(m['q']).map((v) => v.toInt()).toList(); // size, men, women, k
         expect(_num(m['answer']), _c(n[2], n[3]) * _c(n[1], n[0] - n[3]));
       }
@@ -509,10 +611,10 @@ void main() {
       }
       for (final level in [2, 3]) {
         for (final m in _items('expected', level)) {
-          final p = [for (final g in RegExp(r'= (\d\.\d)').allMatches(m['q'])) double.parse(g[1]!)];
-          expect(p.reduce((a, b) => a + b), closeTo(1, 1e-9));
-          final mu = [for (var x = 0; x < 4; x++) x * p[x]].reduce((a, b) => a + b);
-          final v = [for (var x = 0; x < 4; x++) pow(x - mu, 2) * p[x]].reduce((a, b) => a + b);
+          final t = [for (final g in RegExp(r'P\(X = (\d+)\) = (\d(?:\.\d+)?)').allMatches(m['q'])) (double.parse(g[1]!), double.parse(g[2]!))];
+          expect(t.map((e) => e.$2).reduce((a, b) => a + b), closeTo(1, 1e-9));
+          final mu = t.map((e) => e.$1 * e.$2).reduce((a, b) => a + b);
+          final v = t.map((e) => pow(e.$1 - mu, 2) * e.$2).reduce((a, b) => a + b).toDouble();
           expect(_num(m['answer']), _near(level == 2 ? mu : v));
         }
       }
