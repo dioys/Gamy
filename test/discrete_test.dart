@@ -73,8 +73,10 @@ void main() {
 
   test('binomial coefficients agree with Pascal\'s triangle', () {
     for (final m in _items('bintheorem', 1)) {
-      final g = RegExp(r'x\^(\d+) in \(x \+ 1\)\^(\d+)').firstMatch(m['q'])!;
-      expect(_int(m['answer']), _pascal(int.parse(g[2]!), int.parse(g[1]!)), reason: m['q']);
+      // "x^5", plain "x" (k = 1) or "the constant term" (k = 0) in (x + 1)^n
+      final q = m['q'] as String, n = int.parse(RegExp(r'\(x \+ 1\)\^(\d+)').firstMatch(q)![1]!);
+      final k = q.contains('constant term') ? 0 : int.parse(RegExp(r'of x(?:\^(\d+))? in').firstMatch(q)![1] ?? '1');
+      expect(_int(m['answer']), _pascal(n, k), reason: q);
     }
   });
 

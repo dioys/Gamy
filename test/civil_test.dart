@@ -34,7 +34,7 @@ void main() {
 
   test('surveying: lot areas by trapezoids, elevations by HI', () {
     for (final m in _items('surveying', 3)) {
-      final p = [for (final g in RegExp(r'\((-?\d+), (-?\d+)\)').allMatches(m['q'])) (double.parse(g[1]!), double.parse(g[2]!))];
+      final p = [for (final g in RegExp(r'\(([−-]?\d+), ([−-]?\d+)\)').allMatches(m['q'])) (numberOf(g[1]!)!, numberOf(g[2]!)!)];
       var s = 0.0;
       for (var i = 0; i < p.length; i++) {
         final a = p[i], b = p[(i + 1) % p.length];

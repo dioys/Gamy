@@ -1,0 +1,99 @@
+# Every 6 hours: new crashes from Sentry become GitHub issues (label "crash"), then Claude reads each one with the
+# code and comments the likely cause and how bad it is. Claude changes no code here: comment "@claude fix this" on the
+# issue for a fix pull request (claude.yml).
+# Needs: secret SENTRY_AUTH_TOKEN (Sentry → Settings → Auth Tokens, scopes project:read + event:read),
+#        variables SENTRY_ORG and SENTRY_PROJECT (the two names in your Sentry URL), secret CLAUDE_CODE_OAUTH_TOKEN.
+name: Crashes
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: crashes
+
+jobs:
+  sentry:
+    name: New Sentry crashes → issues
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      issues: write
+    outputs:
+      created: ${{ steps.make.outputs.created }}
+    steps:
+      - id: make
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          ORG: ${{ vars.SENTRY_ORG }}
+          PROJECT: ${{ vars.SENTRY_PROJECT }}
+        run: |
+          set -euo pipefail
+          api() { curl -sfS -H "Authorization: Bearer $SENTRY_AUTH_TOKEN" "https://sentry.io/api/0/$1"; }
+          gh label create crash --color B60205 --description "From Sentry" 2>/dev/null || true
+          created=""
+          # Unresolved crashes seen in the last 14 days, newest first.
+          api "projects/$ORG/$PROJECT/issues/?query=is:unresolved&statsPeriod=14d&sort=date&limit=25" > issues.json
+          for row in $(jq -r '.[] | @base64' issues.json); do
+            get() { echo "$row" | base64 -d | jq -r "$1"; }
+            id=$(get .id); short=$(get .shortId)
+            # Already filed (open or closed)? Then skip.
+            if [ -n "$(gh issue list --label crash --state all --search "\"$short\" in:body" --json number -q '.[].number')" ]; then continue; fi
+            # The top frames of Gamy's own code from the latest event.
+            frames=$(api "organizations/$ORG/issues/$id/events/latest/" | jq -r '
+              [.entries[]? | select(.type == "exception") | .data.values[]?.stacktrace.frames[]? | select(.inApp)]
+              | reverse | .[:8][] | "- `\(.filename // .module // "?")` line \(.lineNo // "?") in `\(.function // "?")`"' || true)
+            {
+              echo "**Sentry:** [$short]($(get .permalink))"
+              echo
+              echo "| | |"; echo "|---|---|"
+              echo "| Where | \`$(get .culprit)\` |"
+              echo "| Times | $(get .count) ($(get .userCount) devices) |"
+              echo "| First / last seen | $(get .firstSeen) / $(get .lastSeen) |"
+              echo
+              echo "**Gamy's code in the crash (newest first):**"
+              echo "${frames:-_(no frames from Gamy's own code)_}"
+            } > body.md
+            num=$(gh issue create --title "Crash: $(get .title | cut -c1-120)" --label crash --body-file body.md | grep -o '[0-9]*$')
+            created="$created #$num"
+          done
+          echo "created=$created" >> "$GITHUB_OUTPUT"
+          echo "New issues:${created:- none}"
+
+  triage:
+    name: Claude explains the new crashes
+    needs: sentry
+    if: needs.sentry.outputs.created != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - uses: anthropics/claude-code-action@v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            Triage these new crash issues in ${{ github.repository }}:${{ needs.sentry.outputs.created }}.
+            For each one: read it with `gh issue view`, find the code it points to in lib/, and post ONE comment with
+            `gh issue comment` that says, in plain words for a non-expert:
+            1. what probably went wrong and why (name the file and function),
+            2. how bad it is: critical (app unusable or data lost), high (a feature breaks), or low (rare or cosmetic),
+            3. the smallest fix you would make (describe it; do not change any code),
+            4. the test that should catch it.
+            Then add the matching label with `gh issue edit --add-label` (critical, high or low; create it with
+            `gh label create` if it is missing). If you are not sure of the cause, say so and say what would confirm it.
+          claude_args: |
+            --max-turns 30
+            --allowedTools "Read,Grep,Glob,Bash(gh issue view:*),Bash(gh issue comment:*),Bash(gh issue edit:*),Bash(gh label create:*)"

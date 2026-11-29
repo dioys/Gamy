@@ -23,7 +23,13 @@ Map<String, int> _atoms(String f) {
 double _molar(String f) => _atoms(f).entries.fold(0.0, (s, e) => s + _atomic[e.key]! * e.value);
 String _chem(String f) => f.replaceAllMapped(RegExp(r'\d'), (m) => _subs[int.parse(m[0]!)]); // H2O → H₂O
 String _sci(num v, [int digits = 3]) {
-  final e = (log(v.abs()) / ln10).floor(), m = v / pow(10, e);
+  // 10.0, not 10: a whole-number 10^24 overflows (Nov 30: 188 g of KNO₃ came out as "558846.12 × 10^24").
+  var e = (log(v.abs()) / ln10).floor();
+  var m = v / pow(10.0, e);
+  if (double.parse(m.abs().toStringAsFixed(digits - 1)) >= 10) {
+    m /= 10; // 9.996 rounds up to 10.0: write 1.00 × 10^(e + 1)
+    e++;
+  }
   return '${_dec(m, digits - 1)} × 10^${e < 0 ? '($e)' : e}'.replaceAll('-', '−');
 }
 

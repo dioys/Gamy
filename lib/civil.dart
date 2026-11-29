@@ -248,7 +248,7 @@ Map? _surveying(int level) {
   }
   if (twice <= 0) return null;
   return {
-    'q': '${_l('A lot has corners at', 'Ang lote ay may mga sulok sa')} ${pts.map((p) => '(${p.$1}, ${p.$2})').join(', ')} (m). ${_l('Find its area, in m².', 'Hanapin ang area nito, sa m².')}',
+    'q': '${_l('A lot has corners at', 'Ang lote ay may mga sulok sa')} ${pts.map((p) => '(${p.$1}, ${p.$2})'.replaceAll('-', '−')).join(', ')} (m). ${_l('Find its area, in m².', 'Hanapin ang area nito, sa m².')}',
     'answer': _dec(twice / 2, 1),
     'hint': _l('Area = ½ |Σ (xᵢ·yᵢ₊₁ − xᵢ₊₁·yᵢ)| (coordinate method).', 'Area = ½ |Σ (xᵢ·yᵢ₊₁ − xᵢ₊₁·yᵢ)| (coordinate method).'),
     'why': '2A = $twice\nA = ${_dec(twice / 2, 1)} m²',

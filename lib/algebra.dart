@@ -42,7 +42,7 @@ final Map<String, _Pack> _packs = {
   // Mathematics in the Modern World (Nov 29)
   'patterns': (find: r'number patterns?|patterns? (?:in|and) (?:nature|numbers)|mathematical patterns?', en: 'Number patterns', fil: 'Number patterns', wiki: 'Integer sequence', make: _patterns),
   'fibonacci': (find: r'fibonacci|golden ratio', en: 'Fibonacci and the golden ratio', fil: 'Fibonacci at golden ratio', wiki: 'Fibonacci sequence', make: _fibonacci),
-  'sets': (find: r'venn diagrams?|\bunion of|\bintersection of|\bsubsets?\b|cardinality|set notation', en: 'Sets and Venn diagrams', fil: 'Sets at Venn diagrams', wiki: 'Venn diagram', make: _sets),
+  'sets': (find: r'venn diagrams?|(?:union|intersection) of (?:sets|two sets|the sets|[A-Z] and [A-Z])\b|\bsubsets? of (?:a |the )?set|cardinality|set notation|set theory', en: 'Sets and Venn diagrams', fil: 'Sets at Venn diagrams', wiki: 'Venn diagram', make: _sets),
   'logic': (find: r'truth tables?|truth values?|propositional logic|logical connectives|tautolog', en: 'Logic and truth tables', fil: 'Logic at truth tables', wiki: 'Truth table', make: _logic),
   'interest': (find: r'simple interest|compound interest|compounded|future value|present value', en: 'Simple and compound interest', fil: 'Simple at compound interest', wiki: 'Compound interest', make: _interest),
   'linear': (find: r'linear equation', en: 'Linear equations', fil: 'Linear equations', wiki: 'Linear equation', make: _linear),
@@ -86,7 +86,7 @@ final Map<String, _Pack> _packs = {
   'correlation': (find: r'correlation|regression line|least squares|linear regression', en: 'Correlation and regression', fil: 'Correlation at regression', wiki: 'Pearson correlation coefficient', make: _correlation),
   // Calculus (Nov 29)
   'limits': (find: r'\blimits?\s+(?:of|at|as)\b|\blim\s*\(|one-sided limits?|l.h[oô]pital|squeeze theorem', en: 'Limits', fil: 'Limits', wiki: 'Limit of a function', make: _limits),
-  'derivatives': (find: r'\bderivatives?\b|\bdifferentiat|power rule|chain rule|product rule|quotient rule', en: 'Derivatives', fil: 'Derivatives', wiki: 'Derivative', make: _derivatives),
+  'derivatives': (find: r'\bderivatives? of\b|\bdifferentiate\b|differentiation (?:rules?|formulas?)|implicit differentiation|chain rule|dy/dx', en: 'Derivatives', fil: 'Derivatives', wiki: 'Derivative', make: _derivatives),
   'tangent': (find: r'tangent lines?|normal lines?|slope of the tangent|equation of the tangent', en: 'Tangent lines', fil: 'Tangent lines', wiki: 'Tangent', make: _tangent),
   'optimization': (find: r'optimi[sz]ation|maxima and minima|(?:relative|local) (?:maximum|minimum|extrem)|critical (?:points?|numbers?)|extreme values?', en: 'Maxima, minima and optimization', fil: 'Maxima, minima at optimization', wiki: 'Maximum and minimum', make: _optimization),
   'related': (find: r'related rates?', en: 'Related rates', fil: 'Related rates', wiki: 'Related rates', make: _related),
@@ -94,7 +94,7 @@ final Map<String, _Pack> _packs = {
   'definite': (find: r'definite integrals?|fundamental theorem of calculus|area (?:under|between) (?:the |a |two )?curves?|riemann sums?|average value of a function', en: 'Definite integrals and area', fil: 'Definite integrals at area', wiki: 'Integral', make: _definite),
   'volumes': (find: r'solids? of revolution|volumes? of revolution|disk method|washer method|shell method|cylindrical shells', en: 'Volumes of revolution', fil: 'Volumes of revolution', wiki: 'Solid of revolution', make: _volumes),
   // Linear algebra (Nov 29)
-  'matrices': (find: r'\bmatrices\b|matrix (?:addition|multiplication|operations?|algebra)|scalar multiplication', en: 'Matrix operations', fil: 'Matrix operations', wiki: 'Matrix multiplication', make: _matrices),
+  'matrices': (find: r'\bmatrices\b|matrix (?:addition|multiplication|operations?|algebra)', en: 'Matrix operations', fil: 'Matrix operations', wiki: 'Matrix multiplication', make: _matrices),
   'determinants': (find: r'\bdeterminants?\b|cofactor expansion|laplace expansion|cramer.?s rule', en: 'Determinants', fil: 'Determinants', wiki: 'Determinant', make: _determinants),
   'matinverse': (find: r'inverse (?:of (?:a |the )?)?matri(?:x|ces)|invertible matri|matrix inverse|\badjugate\b|adjoint (?:of (?:a |the )?)?matrix', en: 'Inverse of a matrix', fil: 'Inverse ng matrix', wiki: 'Invertible matrix', make: _matInverse),
   'eigen': (find: r'eigen(?:values?|vectors?)|characteristic (?:equation|polynomial)', en: 'Eigenvalues', fil: 'Eigenvalues', wiki: 'Eigenvalues and eigenvectors', make: _eigen),
@@ -112,11 +112,11 @@ final Map<String, _Pack> _packs = {
   'molarity': (find: r'molarity|molar concentration|titrations?|\bmol/L\b', en: 'Molarity and titration', fil: 'Molarity at titration', wiki: 'Molar concentration', make: _molarity),
   'ph': (find: r'\bpH\b|\bpOH\b|hydronium|acids? and bases', en: 'pH', fil: 'pH', wiki: 'PH', make: _ph),
   // General physics (Nov 29)
-  'kinematics': (find: r'kinematics|uniformly accelerated|free fall|\bdisplacement\b|\bacceleration\b', en: 'Motion (kinematics)', fil: 'Motion (kinematics)', wiki: 'Equations of motion', make: _kinematics),
+  'kinematics': (find: r'kinematics|uniformly accelerated|free fall|displacement.time|velocity.time|\bacceleration\b', en: 'Motion (kinematics)', fil: 'Motion (kinematics)', wiki: 'Equations of motion', make: _kinematics),
   'projectile': (find: r'projectiles?', en: 'Projectile motion', fil: 'Projectile motion', wiki: 'Projectile motion', make: _projectile),
   'newton': (find: r"newton'?s (?:first |second |third )?laws?|net force|\bfriction\b|free.body", en: "Newton's laws", fil: "Newton's laws", wiki: "Newton's laws of motion", make: _newton),
   'energy': (find: r'kinetic energy|potential energy|work.energy|conservation of (?:mechanical )?energy', en: 'Work, energy and power', fil: 'Work, energy at power', wiki: 'Mechanical energy', make: _energy),
-  'momentum': (find: r'\bmomentum\b|\bimpulse\b|collisions?', en: 'Momentum and collisions', fil: 'Momentum at collisions', wiki: 'Momentum', make: _momentum),
+  'momentum': (find: r'(?<!angular\s+)\bmomentum\b(?!\s+quantum)|impulse.momentum|(?:in)?elastic collisions?|conservation of momentum', en: 'Momentum and collisions', fil: 'Momentum at collisions', wiki: 'Momentum', make: _momentum),
   'circuits': (find: r"ohm'?s law|series circuits?|parallel circuits?|resistors? in (?:series|parallel)|equivalent resistance", en: 'Electric circuits', fil: 'Electric circuits', wiki: "Ohm's law", make: _circuits),
   // Health sciences (Nov 29): nursing, pharmacy, medical technology, midwifery
   'dosage': (find: r'dosage calculations?|dose calculations?|desired over have|safe dose|tablets? to (?:give|administer)', en: 'Dosage calculation', fil: 'Dosage calculation', wiki: 'Dose (biochemistry)', make: _dosage),
@@ -158,7 +158,7 @@ final Map<String, _Pack> _packs = {
   'equilibrium': (find: r'market equilibrium|equilibrium (?:price|quantity)|supply and demand|demand (?:function|equation|curve)|price (?:ceiling|floor)|consumer surplus|producer surplus', en: 'Supply, demand and equilibrium', fil: 'Supply, demand at equilibrium', wiki: 'Economic equilibrium', make: _equilibrium),
   'macro': (find: r'\bGDP\b|gross domestic product|inflation rate|consumer price index|\bCPI\b|unemployment rate|labor force|real wages?|GDP deflator', en: 'GDP, inflation and unemployment', fil: 'GDP, inflation at unemployment', wiki: 'Gross domestic product', make: _macro),
   // Circuits and electronics (Nov 30)
-  'kirchhoff': (find: r"kirchhoff|\bKVL\b|\bKCL\b|mesh (?:analysis|currents?)|nodal analysis|voltage dividers?|current dividers?", en: "Kirchhoff's laws", fil: "Kirchhoff's laws", wiki: "Kirchhoff's circuit laws", make: _kirchhoff),
+  'kirchhoff': (find: r"kirchhoff|\bKVL\b|mesh (?:analysis|currents?)|nodal analysis|voltage dividers?|current dividers?", en: "Kirchhoff's laws", fil: "Kirchhoff's laws", wiki: "Kirchhoff's circuit laws", make: _kirchhoff),
   'impedance': (find: r'impedance|reactance|\bRLC\b|resonan(?:ce|t) frequency|phasors?|alternating current', en: 'AC reactance and impedance', fil: 'AC reactance at impedance', wiki: 'Electrical impedance', make: _impedance),
   'powerfactor': (find: r'power factor|apparent power|reactive power|\bkVAR\b|\bkVA\b|power triangle', en: 'Power factor', fil: 'Power factor', wiki: 'Power factor', make: _powerFactor),
   'timeconstant': (find: r'time constants?|\bRC circuits?|\bRL circuits?|charging (?:of )?(?:a |the )?capacitors?|discharging (?:of )?(?:a |the )?capacitors?|transient response', en: 'RC and RL time constants', fil: 'RC at RL time constants', wiki: 'RC time constant', make: _timeConstant),
@@ -174,7 +174,7 @@ final Map<String, _Pack> _packs = {
   // Architecture (Nov 29)
   'scale': (find: r'scale drawings?|drawn to scale|architectural scales?|scale of 1\s*:\s*\d+|\b1\s*:\s*(?:20|25|50|100|200|500)\b', en: 'Scale drawings', fil: 'Scale drawings', wiki: 'Scale (map)', make: _scale),
   'floorarea': (find: r'floor area ratio|gross floor area|lot coverage|percentage of site occupancy|building footprint|total floor area', en: 'Floor area and lot ratios', fil: 'Floor area at lot ratios', wiki: 'Floor area ratio', make: _floorArea),
-  'stairs': (find: r'\bstair(?:s|cases?|ways?)?\b|\brisers?\b|\btreads?\b', en: 'Stairs', fil: 'Hagdan', wiki: 'Stairs', make: _stairs),
+  'stairs': (find: r'\bstairs\b|stair (?:risers?|treads?|design)|\brisers?\b|\btreads?\b', en: 'Stairs', fil: 'Hagdan', wiki: 'Stairs', make: _stairs),
   'roofs': (find: r'roof (?:pitch|slope|framing|area|sheets?)|\brafters?\b|gable roofs?|hip roofs?', en: 'Roofs', fil: 'Bubong', wiki: 'Roof pitch', make: _roofs),
   'windows': (find: r'natural (?:light|lighting|ventilation)|window (?:area|openings?)|windows? to floor|openings? for (?:light|ventilation)|daylighting', en: 'Windows, light and air', fil: 'Bintana, liwanag at hangin', wiki: 'Daylighting', make: _windows),
   'cost': (find: r'cost estimat|cost per (?:square|sq\.?) ?m|bill of quantities|construction costs?|building costs?', en: 'Cost estimates', fil: 'Cost estimates', wiki: 'Cost estimate', make: _cost),
@@ -187,8 +187,16 @@ List<String> topicsIn(String text) {
   final numerical = teachesNumerical(text);
   return [
     for (final e in _packs.entries)
-      if ((!numerical || _numericPacks.contains(e.key)) && teaches(text, e.value.find)) e.key
+      if ((!numerical || _numericPacks.contains(e.key)) && _packTaught(text, e.value.find)) e.key
   ];
+}
+
+// A lesson counts when the module mentions it at least once per 50,000 characters, or at least 15 times: a big book
+// with a whole chapter on it still counts (Nov 30: Biology for Dummies has 15 Punnett-square mentions in 824,000
+// characters), while a few words in passing still don't (its 13 "potential/kinetic energy" lines are not physics).
+bool _packTaught(String text, String pattern) {
+  final n = RegExp(pattern, caseSensitive: false).allMatches(text).length;
+  return n > 0 && (n * 50000 >= text.length || n >= 15);
 }
 
 String _l(String en, String fil) => store.lang == 'fil' ? fil : en;
@@ -293,8 +301,15 @@ List<Map> algebraItems(List<String> topics, int level, int count) {
   for (var i = 0; i < topics.length; i++) {
     final want = count ~/ topics.length + (i < count % topics.length ? 1 : 0), seen = <String>{};
     for (var tries = 0; seen.length < want && tries < want * 20; tries++) {
-      final m = _packs[topics[i]]!.make(level);
-      if (m == null) continue;
+      final made = _packs[topics[i]]!.make(level);
+      if (made == null) continue;
+      // One minus sign everywhere: answers made from whole numbers had "-3", the rest "−3" (both are accepted).
+      final m = {
+        ...made,
+        'q': _tidy('${made['q']}'),
+        'answer': '${made['answer']}'.replaceAll('-', '−'),
+        if (made['why'] != null) 'why': _tidy('${made['why']}'),
+      };
       // The same words with a different graph is a different problem (Nov 24: Hard slope gave only one).
       final key = problemKey(m);
       // A problem this student already got is skipped while there are new ones to make (Nov 29).
@@ -306,6 +321,17 @@ List<Map> algebraItems(List<String> topics, int level, int count) {
   return out;
 }
 
+// Easier to read (Nov 30 preview): a negative number after an operation gets brackets ("1 − −8" → "1 − (−8)",
+// "−9·−6" → "−9·(−6)"), and a 1 in front of a letter goes ("1x" → "x", "× 1(" → "× (").
+// English: "an" before 8, 11, 18, 80… ("A 8 V source" → "An 8 V source").
+String _tidy(String s) {
+  s = s
+      .replaceAllMapped(RegExp(r'(?<=[+−×·÷] |[·×])−(\d[\d,]*(?:\.\d+)?(?:/\d+)?)'), (m) => '(−${m[1]})')
+      .replaceAll(RegExp(r'(?<![\d.,/^])1(?=x(?![\da-zA-Z(])|λ|aₙ)'), '')
+      .replaceAll('× 1(', '× (');
+  return store.lang == 'fil' ? s : s.replaceAllMapped(RegExp(r'\b([Aa]) (?=8|11(?!\d)|18(?!\d))'), (m) => '${m[1]}n ');
+}
+
 // What makes two problems the same: their words and their graph.
 String problemKey(Map m) => '${m['q']}${m['graph'] ?? ''}';
 
@@ -313,6 +339,9 @@ String _name(String topic) => _l(_packs[topic]!.en, _packs[topic]!.fil);
 
 // What the chip in the quiz setup says.
 String topicName(String topic) => _name(topic);
+
+// Every lesson key, in course order (tool/preview_test.dart).
+List<String> get allTopics => _packs.keys.toList();
 
 // ----- Linear equations -----
 Map? _linear(int level) {

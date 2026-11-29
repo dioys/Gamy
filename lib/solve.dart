@@ -554,7 +554,10 @@ List<Map> systemItems(String text, {int practice = 2}) {
 //   1. solve the "x" term:           x³ − 3x + 1 = 0  ->  x = (x³ + 1) / 3
 //   2. solve the highest power:      x³ − 3x + 1 = 0  ->  x = (3x − 1)^(1/3)
 //   3. take x out of the x terms:    x³ + 2x² + 10x − 20 = 0  ->  x = 20 / (x² + 2x + 10)
-const _ssPattern = r'successive substitution|successive approximation|fixed[- ]point iteration';
+// Not the "successive approximation register / converter" of an ADC (Nov 30: a digital electronics module was
+// taken for numerical methods and got no math at all).
+const _ssPattern =
+    r'successive substitution|successive approximation(?!\s+(?:registers?|converters?|adcs?|analog|type))|fixed[- ]point iteration';
 
 // "x^3 − 3x + 1" -> [(1, 'x^3'), (-1, '3x'), (1, '1')]; signs inside brackets or after ^ * / are not split.
 List<(int, String)> _terms(String math) {

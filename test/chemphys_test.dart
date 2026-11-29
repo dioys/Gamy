@@ -89,6 +89,14 @@ void main() {
       final q = m['q'] as String, f = RegExp(r'of ([A-Za-z₀-₉]+)[,?]').firstMatch(q)![1]!, n = _nums(q);
       expect(_num(m['answer']), _near(q.startsWith('How many moles') ? n[0] / _mass(f) : n[0] * _mass(f)), reason: q);
     }
+    // Nov 30: 10^24 overflowed and 188 g of KNO₃ came out as "558846.12 × 10^24".
+    for (final m in _items('moles', 2)) {
+      final q = m['q'] as String;
+      if (!q.contains('molecules')) continue;
+      final g = RegExp(r'in ([\d.]+) g of ([A-Za-z₀-₉]+)\?').firstMatch(q)!;
+      expect(_num(m['answer']), _near(double.parse(g[1]!) / _mass(g[2]!) * 6.022e23), reason: '$q -> ${m['answer']}');
+      expect(m['answer'], matches(RegExp(r'^\d(?:\.\d+)? × 10\^\d+$')), reason: 'one digit before the point');
+    }
     for (final m in _items('composition', 1)) {
       final g = RegExp(r'of (\w+) in ([A-Za-z₀-₉]+)\?').firstMatch(m['q'])!;
       expect(_num(m['answer']), _near(_table[g[1]]! * _count(g[2]!)[g[1]]! / _mass(g[2]!) * 100), reason: m['q']);

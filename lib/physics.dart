@@ -229,9 +229,10 @@ Map? _energy(int level) {
   final input = _in(100, 5000), eff = _in(20, 95), t = _in(5, 300), out = input * eff / 100, work = out * t;
   return {
     'q': '${_l('A machine takes in', 'Ang makina ay kumukuha ng')} $input W ${_l('and is', 'at')} $eff% ${_l('efficient. How much useful work does it do in', 'efficient. Gaano karaming useful work ang nagagawa nito sa loob ng')} $t s, ${_l('in J?', 'sa J?')}',
-    'answer': _dec(work, 1),
+    // Shown exactly (2 places): the steps used to show 1168.9 × 142 = 165985.2, which doesn't multiply out.
+    'answer': _dec(work),
     'hint': _l('Useful power = efficiency × input; work = power × time.', 'Useful power = efficiency × input; work = power × oras.'),
-    'why': '$input × $eff% = ${_dec(out, 1)} W\n${_dec(out, 1)} × $t = ${_dec(work, 1)} J',
+    'why': '$input × $eff% = ${_dec(out)} W\n${_dec(out)} × $t = ${_dec(work)} J',
   };
 }
 

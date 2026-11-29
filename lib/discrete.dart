@@ -285,7 +285,9 @@ Map? _binomialTheorem(int level) {
   if (level == 1) {
     final n = _in(2, 25), k = _in(0, n);
     return {
-      'q': '${_l('Find the coefficient of', 'Hanapin ang coefficient ng')} x^$k ${_l('in', 'sa')} (x + 1)^$n.',
+      'q': k == 0
+          ? '${_l('Find the constant term (the term with no x) in', 'Hanapin ang constant term (term na walang x) sa')} (x + 1)^$n.'
+          : '${_l('Find the coefficient of', 'Hanapin ang coefficient ng')} ${k == 1 ? 'x' : 'x^$k'} ${_l('in', 'sa')} (x + 1)^$n.',
       'answer': '${_choose(n, k)}',
       'check': 'exact',
       'hint': _l('The coefficient of xᵏ in (x + 1)ⁿ is C(n, k).', 'Ang coefficient ng xᵏ sa (x + 1)ⁿ ay C(n, k).'),
@@ -296,7 +298,9 @@ Map? _binomialTheorem(int level) {
     final a = _nz(-5, 5), b = _nz(-5, 5), n = _in(2, 10), k = _in(0, n);
     final v = _choose(n, k) * pow(a, k).toInt() * pow(b, n - k).toInt();
     return {
-      'q': '${_l('Find the coefficient of', 'Hanapin ang coefficient ng')} x^$k ${_l('in', 'sa')} (${_sum([(_r(a), 'x'), (_r(b), '')])})^$n.',
+      'q': k == 0
+          ? '${_l('Find the constant term (the term with no x) in', 'Hanapin ang constant term (term na walang x) sa')} (${_sum([(_r(a), 'x'), (_r(b), '')])})^$n.'
+          : '${_l('Find the coefficient of', 'Hanapin ang coefficient ng')} ${k == 1 ? 'x' : 'x^$k'} ${_l('in', 'sa')} (${_sum([(_r(a), 'x'), (_r(b), '')])})^$n.',
       'answer': '$v',
       'check': 'exact',
       'hint': _l('Term: C(n, k)(ax)ᵏ bⁿ⁻ᵏ.', 'Term: C(n, k)(ax)ᵏ bⁿ⁻ᵏ.'),

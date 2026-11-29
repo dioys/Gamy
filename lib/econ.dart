@@ -5,7 +5,7 @@ part of 'algebra.dart';
 // nothing depends on this year's tax rules. Simple and compound interest are in modern.dart (_interest).
 
 // With thousands commas (modern.dart's _peso has none).
-String _pesos(num v) => '₱${_money(v)}';
+String _pesos(num v) => v < 0 ? '−₱${_money(-v)}' : '₱${_money(v)}'; // "−₱707,550.00", not "₱−707,550.00"
 // 12345.6 → "12,345.60"
 String _money(num v) {
   final s = v.abs().toStringAsFixed(2), whole = s.substring(0, s.length - 3);
