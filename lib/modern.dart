@@ -5,7 +5,7 @@ part of 'algebra.dart';
 // problem built from random parts, so a student doesn't see the same problem twice (the no-repeat rule).
 
 String _terms(List<Rat> v) => v.map((t) => t.show).join(', ');
-String _peso(num v) => '₱${_dec(v)}';
+String _peso(num v) => _pesos(v); // "₱91,000.00" like the other money lessons (Nov 30: was "₱91000")
 // "21st" in English, "ika-21" in Filipino.
 String _ord(int n) => store.lang == 'fil'
     ? 'ika-$n'

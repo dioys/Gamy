@@ -154,7 +154,7 @@ final Map<String, _Pack> _packs = {
   'inventory': (find: r'\bFIFO\b|\bLIFO\b|first.in,? first.out|weighted average (?:cost|method)|inventory (?:costing|valuation|methods?)|ending inventory', en: 'Inventory costing', fil: 'Inventory costing', wiki: 'FIFO and LIFO accounting', make: _inventory),
   'partnership': (find: r'partnerships?|division of (?:profits?|net income)|profit.and.loss ratio|interest on capital|partners?.? (?:capital|salaries)', en: 'Partnership profit sharing', fil: 'Partnership profit sharing', wiki: 'Partnership accounting', make: _partnership),
   // Economics (Nov 30)
-  'elasticity': (find: r'elasticity|elastic demand|inelastic|midpoint (?:method|formula)|arc elasticity', en: 'Elasticity', fil: 'Elasticity', wiki: 'Price elasticity of demand', make: _elasticity),
+  'elasticity': (find: r'(?:price|income|cross)[- ]elasticity|elasticity of (?:demand|supply)|(?:in)?elastic (?:demand|supply)|arc elasticity|midpoint (?:method|formula) for elasticity', en: 'Elasticity', fil: 'Elasticity', wiki: 'Price elasticity of demand', make: _elasticity),
   'equilibrium': (find: r'market equilibrium|equilibrium (?:price|quantity)|supply and demand|demand (?:function|equation|curve)|price (?:ceiling|floor)|consumer surplus|producer surplus', en: 'Supply, demand and equilibrium', fil: 'Supply, demand at equilibrium', wiki: 'Economic equilibrium', make: _equilibrium),
   'macro': (find: r'\bGDP\b|gross domestic product|inflation rate|consumer price index|\bCPI\b|unemployment rate|labor force|real wages?|GDP deflator', en: 'GDP, inflation and unemployment', fil: 'GDP, inflation at unemployment', wiki: 'Gross domestic product', make: _macro),
   // Circuits and electronics (Nov 30)

@@ -172,7 +172,7 @@ class _ChatState extends State<Chat> {
           ]),
         ],
         Padding(
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8), // a little room from the window's edges (Nov 30)
           child: Row(children: [
             Expanded(
               child: TextField(
@@ -186,6 +186,7 @@ class _ChatState extends State<Chat> {
                 ),
               ),
             ),
+            const SizedBox(width: 8),
             IconButton.filled(onPressed: busy ? null : _send, icon: const Icon(Icons.send)),
           ]),
         ),

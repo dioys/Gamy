@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gamy/examples.dart';
+import 'package:gamy/rules.dart';
 import 'package:gamy/solve.dart';
 import 'package:gamy/store.dart';
 
@@ -104,5 +105,30 @@ void main() {
 
   test('a piece of a longer equation is not a formula ("V1/T1 = b V2/T2" gives no "T1 = b V2/T2")', () {
     expect(formulas(_prose).where((f) => f.text.startsWith('T1') || f.text.startsWith('T2')), isEmpty);
+  });
+
+  // Nov 30, from Chemistry Essentials as it comes out of the PDF: the hyphen mark \x02 inside words, several steps on
+  // one line with ";", and the final answer on the line after "=". Gamy asked "Find P2 (K)" and wanted T2.
+  test('a gas-law example from a real book: the real final step, no stray marks, tidy steps', () {
+    const book = 'For example, suppose that a weather balloon with a volume \r\n'
+        'of 25.0 liters at 1.00 atm pressure and a temperature of 27°C is \r\n'
+        'allowed to rise to an altitude where the pressure is 0.500 atm \r\n'
+        'and the temperature is –33°C. What’s the new volume of the \r\nballoon?\r\n'
+        'Before working this problem, do a little reasoning. The tem\x02perature is decreasing.\r\n'
+        '[P1V1T2]/[P2T1] = V2\r\n'
+        'Now identify your quantities:\r\n'
+        'P1 = 1.00 atm; V1 = 25.0 liters; T1 = 27°C + 273 = 300. K\r\n'
+        'P2 = 0.500 atm; T2 = –33°C + 273 = 240. K\r\n'
+        'Now substitute the values to calculate the following answer:\r\n'
+        'V2 = [(1.00 atm)(25.0 L)(240. K)]/[(0.500 atm)(300. K)] = \r\n40.0 L\r\n';
+    final items = exampleItems(cleanPrivate(book));
+    expect(items, hasLength(1));
+    final m = items.single, q = m['q'] as String;
+    expect(q, contains('Find V2 (L)'));
+    expect(q, isNot(contains('\x02')));
+    final n = [for (final g in RegExp(r'(–?)(\d+(?:\.\d+)?)').allMatches(q.split('\n').first)) double.parse(g[2]!) * (g[1]!.isEmpty ? 1 : -1)];
+    final v2 = n[1] * n[0] * (n[4] + 273) / (n[3] * (n[2] + 273)); // V, P1, T1 (°C), P2, T2 (°C)
+    expect(numberOf(m['answer'])!, closeTo(v2, v2 * .01), reason: '$q -> ${m['answer']}');
+    expect(m['why'], isNot(matches(RegExp(r'\(\s|\s\)'))), reason: 'no "( 1.00 )" spacing');
   });
 }

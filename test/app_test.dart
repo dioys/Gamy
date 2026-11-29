@@ -93,11 +93,14 @@ void main() {
       expect(roasts['fil']![0], contains('Tsamba lang yan, boi.'));
     });
 
-    test('the brain is told to use Taglish slang in Filipino, and English slang in English', () {
+    // Nov 30: whole Taglish sentences came out broken ("ang lala na bok sa kasagutan ng tao"), so Filipino mode
+    // asks for simple English with a few fixed Filipino slang words.
+    test('the brain is told to use Filipino slang words in Filipino, and English slang in English', () {
       expect(gamyIs(), contains('"bro"'));
       store.lang = 'fil';
-      expect(gamyIs(), contains('Taglish'));
       expect(gamyIs(), contains('"boi"'));
+      expect(gamyIs(), contains('never write whole Tagalog sentences'));
+      store.lang = 'en';
     });
 
     test('the roast is about the answer, never the person', () {

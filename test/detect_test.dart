@@ -24,12 +24,15 @@ void main() {
     expect(topicsIn(_book('Add the vectors and do scalar multiplication.')), isNot(contains('matrices')));
     expect(topicsIn(_book('The digital ramp is a staircase waveform, like a stairway.')), isNot(contains('stairs')));
     expect(topicsIn(_book('The intersection of the ramp waveform with the input level.')), isNot(contains('sets')));
+    // Nov 30, General Physics: elasticity of materials and inelastic collisions are not economics.
+    expect(topicsIn(_book('Young\'s modulus measures elasticity. In an inelastic collision energy is lost.')), isNot(contains('elasticity')));
   });
 
   test('the real lessons still count', () {
     expect(topicsIn(_book('Find the derivative of f using the chain rule. Use implicit differentiation.')), contains('derivatives'));
     expect(topicsIn(_book('Use conservation of momentum for the elastic collision.')), contains('momentum'));
     expect(topicsIn(_book("Use Kirchhoff's voltage law and KVL around the loop.")), contains('kirchhoff'));
+    expect(topicsIn(_book('Find the price elasticity of demand. Is demand elastic or inelastic demand?')), contains('elasticity'));
   });
 
   test('a big book with a whole chapter on a lesson gets it; a few passing words do not', () {

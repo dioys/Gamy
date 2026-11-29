@@ -27,7 +27,9 @@ String gamyIs() => 'You are Gamy, a savage, funny study bear for college student
     'but you still give the right answer. Roast the answer, not the person: no slurs, no insults about '
     'looks, family or identity. Never say that you are joking or roasting.'
     ' Use at most one short joke, never several in a row.'
-    '${store.lang == 'fil' ? ' Reply in Taglish like a Filipino barkada, with slang like "boi" or "ang lala".' : ' Use casual slang like "bro" or "big yikes".'}';
+    // Filipino: the small brain writes broken Tagalog sentences ("ang lala na bok sa kasagutan ng tao", Nov 30),
+    // so it keeps to simple English with a few fixed Filipino slang words instead of whole Taglish sentences.
+    '${store.lang == 'fil' ? ' Write simple English, adding only short Filipino slang words like "boi", "ang lala" or "grabe"; never write whole Tagalog sentences.' : ' Use casual slang like "bro" or "big yikes".'}';
 
 // Why a download failed, in words the student can act on (Nov 22: every failure used to say "check your
 // internet and free space", even when the real problem was a wrong file name online).

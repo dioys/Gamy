@@ -72,7 +72,16 @@ double _round(double v, int decimals) => double.parse(v.toStringAsFixed(decimals
 String _print(double v, int decimals) => v.toStringAsFixed(decimals);
 
 List<_Example> _examples(String text) {
-  final lines = text.replaceAll('\r', '').split('\n'), out = <_Example>[];
+  // A step whose answer went to the next line ("V2 = [...] =" then "40.0 L") is joined back into one line
+  // (Nov 30: Gamy missed the final step of a gas-law example and asked for T2 as the answer).
+  final lines = <String>[], out = <_Example>[];
+  for (final l in text.replaceAll('\r', '').split('\n')) {
+    if (lines.isNotEmpty && lines.last.trimRight().endsWith('=')) {
+      lines.last = '${lines.last.trimRight()} ${l.trim()}';
+    } else {
+      lines.add(l);
+    }
+  }
   var done = -1; // lines up to here already belong to an example
   for (var i = 0; i < lines.length; i++) {
     if (i <= done || _stepParts(lines[i]) == null) continue;
@@ -141,7 +150,8 @@ _Example? _read(String problem, List<String> work) {
     spans.add((m.start, m.end, g));
   }
   final steps = <_Step>[];
-  for (final line in work) {
+  // "P1 = 1.00 atm; V1 = 25.0 liters; T1 = 27 + 273 = 300 K": each part is its own step.
+  for (final line in work.expand((l) => l.split(';'))) {
     final parts = _stepParts(line);
     if (parts == null) continue;
     final step = _check(parts, byValue, steps);
@@ -149,6 +159,12 @@ _Example? _read(String problem, List<String> work) {
   }
   final used = {for (final s in steps) for (final r in s.refs) if (r is _Given) r else if (r is _Percent) r.of};
   if (steps.isEmpty || used.isEmpty) return null;
+  // The last step must be the answer, not a leftover unit change ("T2 = −33 + 273 = 240 K") after a missed final
+  // step: then the example is skipped rather than asking for the wrong thing.
+  final last = steps.last.refs;
+  if (steps.length > 1 && last.whereType<_Given>().length == 1 && last.every((r) => r is _Given || r is double)) {
+    return null;
+  }
   // (The same number printed twice is changed in both places; a number with two roles in one step is caught
   // in _check.)
   return _Example(statement, steps, givens, spans);
@@ -244,7 +260,12 @@ Map? _version(_Example ex, int index) {
       return shown.startsWith('-') ? '($shown)' : shown;
     }
 
-    final work = s.work.replaceAllMapped(RegExp(r'\{(\d+)\}'), (m) => put(s.refs[int.parse(m[1]!)]));
+    // (Spaces left where units were dropped are tidied: "(787  × 2.9 )" → "(787 × 2.9)".)
+    final work = s.work
+        .replaceAllMapped(RegExp(r'\{(\d+)\}'), (m) => put(s.refs[int.parse(m[1]!)]))
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .replaceAllMapped(RegExp(r'([(\[])\s+'), (m) => m[1]!)
+        .replaceAllMapped(RegExp(r'\s+([)\]])'), (m) => m[1]!);
     final v = numberOf(work);
     if (v == null || !v.isFinite || (double.parse(s.result) > 0 && v <= 0)) return null;
     // Rounded like the module (at least 2 decimals, 3 below 1); later steps use that, like a student would.
