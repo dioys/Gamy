@@ -17,7 +17,8 @@ const _all = [
   'secant', 'interpolation', 'numint', 'sigfigs', 'moles', 'composition', 'stoich', 'gaslaws',
   'molarity', 'ph', 'kinematics', 'projectile', 'newton', 'energy', 'momentum', 'circuits', 'dosage', 'ivrate',
   'medconvert', 'bsa', 'solutions', 'genetics', 'hardy', 'magnification', 'serial', 'population', 'aviation',
-  'aeration', 'aerospace',
+  'aeration', 'aerospace', 'statics', 'stress', 'beams', 'surveying', 'hydraulics', 'soil', 'estimates', 'scale',
+  'floorarea', 'stairs', 'roofs', 'windows', 'cost',
 ];
 
 List<Map> _items(String topic, int level, [int n = 15]) => algebraItems([topic], level, n);

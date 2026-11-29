@@ -24,6 +24,8 @@ part 'physics.dart';
 part 'calculus.dart';
 part 'linalg.dart';
 part 'numeric.dart';
+part 'civil.dart';
+part 'arch.dart';
 
 final _rng = Random();
 
@@ -128,6 +130,21 @@ final Map<String, _Pack> _packs = {
   'aviation': (find: r'aviation|nautical miles?|\bknots\b|true airspeed|indicated airspeed|groundspeed|wind correction|density altitude|flight planning', en: 'Aviation (flight math)', fil: 'Aviation (flight math)', wiki: 'Flight planning', make: _aviation),
   'aeration': (find: r'aeration|aerators?|dissolved oxygen|oxygen transfer|activated sludge|detention time|wastewater', en: 'Aeration and water treatment', fil: 'Aeration at water treatment', wiki: 'Aeration', make: _aeration),
   'aerospace': (find: r'aerodynamics?|aerospace|aeronautic|lift coefficient|drag coefficient|airfoils?|bernoulli', en: 'Aerodynamics', fil: 'Aerodynamics', wiki: 'Aerodynamics', make: _aerospace),
+  // Civil engineering (Nov 29)
+  'statics': (find: r'\bstatics\b|equilibrium of (?:forces|a rigid body|a particle)|support reactions?|reactions? at (?:the )?supports?|resultant (?:force|of (?:the |two |three )?forces)', en: 'Statics', fil: 'Statics', wiki: 'Statics', make: _statics),
+  'stress': (find: r'strength of materials|mechanics of (?:materials|deformable bodies)|normal stress|axial (?:stress|load)|young.?s modulus|modulus of elasticity|thermal (?:stress|deformation)|stress.strain|(?:normal|axial|shear) strain', en: 'Stress and strain', fil: 'Stress at strain', wiki: 'Stress (mechanics)', make: _stress),
+  'beams': (find: r'bending moments?|shear (?:force|and moment) diagrams?|simply supported beams?|cantilever beams?|flexur(?:al|e) (?:stress|formula)|bending stress', en: 'Shear and bending moment', fil: 'Shear at bending moment', wiki: 'Bending moment', make: _beams),
+  'surveying': (find: r'surveying|\blevell?ing\b|backsights?|foresights?|bench ?marks?|latitudes? and departures?|\btraverse\b|area by coordinates', en: 'Surveying', fil: 'Surveying', wiki: 'Surveying', make: _surveying),
+  'hydraulics': (find: r'hydraulics|fluid mechanics|continuity equation|manning|hydrostatic pressure|open channels?|pipe flow', en: 'Hydraulics', fil: 'Hydraulics', wiki: 'Manning formula', make: _hydraulics),
+  'soil': (find: r'soil mechanics|void ratio|porosity|degree of saturation|specific gravity of (?:soil )?solids|dry unit weight|moisture content|water content of (?:the )?soil', en: 'Soil properties', fil: 'Soil properties', wiki: 'Void ratio', make: _soil),
+  'estimates': (find: r'quantity (?:surveying|estimates?|take.?offs?)|concrete mix(?:es|ture)?|class (?:AA|A|B|C) (?:concrete|mix)|bags? of cement|cement bags?|\brebars?\b|reinforcing (?:steel )?bars?|hollow blocks?|\bCHB\b|construction estimat', en: 'Construction estimates', fil: 'Construction estimates', wiki: 'Quantity surveyor', make: _estimates),
+  // Architecture (Nov 29)
+  'scale': (find: r'scale drawings?|drawn to scale|architectural scales?|scale of 1\s*:\s*\d+|\b1\s*:\s*(?:20|25|50|100|200|500)\b', en: 'Scale drawings', fil: 'Scale drawings', wiki: 'Scale (map)', make: _scale),
+  'floorarea': (find: r'floor area ratio|gross floor area|lot coverage|percentage of site occupancy|building footprint|total floor area', en: 'Floor area and lot ratios', fil: 'Floor area at lot ratios', wiki: 'Floor area ratio', make: _floorArea),
+  'stairs': (find: r'\bstair(?:s|cases?|ways?)?\b|\brisers?\b|\btreads?\b', en: 'Stairs', fil: 'Hagdan', wiki: 'Stairs', make: _stairs),
+  'roofs': (find: r'roof (?:pitch|slope|framing|area|sheets?)|\brafters?\b|gable roofs?|hip roofs?', en: 'Roofs', fil: 'Bubong', wiki: 'Roof pitch', make: _roofs),
+  'windows': (find: r'natural (?:light|lighting|ventilation)|window (?:area|openings?)|windows? to floor|openings? for (?:light|ventilation)|daylighting', en: 'Windows, light and air', fil: 'Bintana, liwanag at hangin', wiki: 'Daylighting', make: _windows),
+  'cost': (find: r'cost estimat|cost per (?:square|sq\.?) ?m|bill of quantities|construction costs?|building costs?', en: 'Cost estimates', fil: 'Cost estimates', wiki: 'Cost estimate', make: _cost),
 };
 
 // The lessons a module teaches, in course order. None for numerical methods modules: they have their own problems.
