@@ -949,6 +949,10 @@ bool plusCOk(String typed, String answer) {
   }
 }
 
+// A written answer like a number in another base: "1f" = "1F" = "0x1F" = "0001F", spaces ignored (Nov 29).
+String _word(String s) =>
+    s.toUpperCase().replaceAll(RegExp(r'\s'), '').replaceFirst(RegExp(r'^0X'), '').replaceAll(RegExp(r'[₀-₉]+$'), '').replaceFirst(RegExp(r'^0+(?=.)'), '');
+
 // A truth value in either language: "True", "T", "Tama" / "False", "F", "Mali".
 bool? _truth(String s) => switch (s.trim().toLowerCase()) {
       'true' || 't' || 'tama' || 'totoo' => true,
@@ -974,6 +978,7 @@ bool checkAnswer(String check, String typed, String answer) => switch (check) {
       'exact' => numberOf(typed) != null && (numberOf(typed)! - numberOf(answer)!).abs() <= numberOf(answer)!.abs() * 1e-9 + 1e-12,
       'formula' => formulaOk(typed, answer),
       'plusc' => plusCOk(typed, answer),
+      'word' => _word(typed) == _word(answer),
       _ => numberOk(typed, answer),
     };
 

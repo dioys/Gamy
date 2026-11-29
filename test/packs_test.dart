@@ -17,7 +17,7 @@ const _all = [
   'secant', 'interpolation', 'numint', 'sigfigs', 'moles', 'composition', 'stoich', 'gaslaws',
   'molarity', 'ph', 'kinematics', 'projectile', 'newton', 'energy', 'momentum', 'circuits', 'dosage', 'ivrate',
   'medconvert', 'bsa', 'solutions', 'genetics', 'hardy', 'magnification', 'serial', 'population', 'aviation',
-  'aeration', 'aerospace', 'statics', 'stress', 'beams', 'surveying', 'hydraulics', 'soil', 'estimates', 'scale',
+  'aeration', 'aerospace', 'bases', 'modular', 'gcd', 'graphs', 'recurrence', 'bintheorem', 'statics', 'stress', 'beams', 'surveying', 'hydraulics', 'soil', 'estimates', 'scale',
   'floorarea', 'stairs', 'roofs', 'windows', 'cost',
 ];
 

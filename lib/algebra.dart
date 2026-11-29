@@ -26,6 +26,7 @@ part 'linalg.dart';
 part 'numeric.dart';
 part 'civil.dart';
 part 'arch.dart';
+part 'discrete.dart';
 
 final _rng = Random();
 
@@ -130,6 +131,13 @@ final Map<String, _Pack> _packs = {
   'aviation': (find: r'aviation|nautical miles?|\bknots\b|true airspeed|indicated airspeed|groundspeed|wind correction|density altitude|flight planning', en: 'Aviation (flight math)', fil: 'Aviation (flight math)', wiki: 'Flight planning', make: _aviation),
   'aeration': (find: r'aeration|aerators?|dissolved oxygen|oxygen transfer|activated sludge|detention time|wastewater', en: 'Aeration and water treatment', fil: 'Aeration at water treatment', wiki: 'Aeration', make: _aeration),
   'aerospace': (find: r'aerodynamics?|aerospace|aeronautic|lift coefficient|drag coefficient|airfoils?|bernoulli', en: 'Aerodynamics', fil: 'Aerodynamics', wiki: 'Aerodynamics', make: _aerospace),
+  // Discrete mathematics (Nov 29)
+  'bases': (find: r'number (?:bases|systems?)|binary (?:numbers?|system)|hexadecimal|\boctal\b|base[- ](?:2|8|16|ten|two)\b|radix', en: 'Number bases', fil: 'Number bases', wiki: 'Radix', make: _bases),
+  'modular': (find: r'modular arithmetic|congruen(?:ce|t) (?:modulo|mod)|\bmodulo\b|\bmod \d|multiplicative inverse mod', en: 'Modular arithmetic', fil: 'Modular arithmetic', wiki: 'Modular arithmetic', make: _modular),
+  'gcd': (find: r'greatest common (?:divisor|factor)|least common multiple|euclidean algorithm|euclid.?s algorithm|\bGCD\b|\bLCM\b', en: 'GCD and LCM', fil: 'GCD at LCM', wiki: 'Euclidean algorithm', make: _gcdLcm),
+  'graphs': (find: r'graph theory|vertices and edges|degree of a vertex|handshak(?:e|ing) (?:lemma|theorem)|spanning trees?|planar graphs?|complete graphs?|bipartite', en: 'Graph theory', fil: 'Graph theory', wiki: 'Graph theory', make: _graphs),
+  'recurrence': (find: r'recurrence relations?|recursive(?:ly)? defined|characteristic (?:equation|roots?) of (?:the |a )?recurrence|linear recurrences?', en: 'Recurrence relations', fil: 'Recurrence relations', wiki: 'Recurrence relation', make: _recurrence),
+  'bintheorem': (find: r'binomial (?:theorem|expansion|coefficients?)|pascal.?s triangle', en: 'Binomial theorem', fil: 'Binomial theorem', wiki: 'Binomial theorem', make: _binomialTheorem),
   // Civil engineering (Nov 29)
   'statics': (find: r'\bstatics\b|equilibrium of (?:forces|a rigid body|a particle)|support reactions?|reactions? at (?:the )?supports?|resultant (?:force|of (?:the |two |three )?forces)', en: 'Statics', fil: 'Statics', wiki: 'Statics', make: _statics),
   'stress': (find: r'strength of materials|mechanics of (?:materials|deformable bodies)|normal stress|axial (?:stress|load)|young.?s modulus|modulus of elasticity|thermal (?:stress|deformation)|stress.strain|(?:normal|axial|shear) strain', en: 'Stress and strain', fil: 'Stress at strain', wiki: 'Stress (mechanics)', make: _stress),
