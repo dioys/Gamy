@@ -234,7 +234,7 @@ Map? _optimization(int level) {
       case 0:
         final perimeter = _in(10, 400) * 2, side = perimeter / 4;
         return {
-          'q': '${_l('A rectangle has a perimeter of', 'Ang rectangle ay may perimeter na')} $perimeter m. ${_l('What is the largest area it can have, in m²?', 'Ano ang pinakamalaking area nito, sa m²?')} ($_2dp)',
+          'q': '${_l('A rectangle has a perimeter of', 'Ang rectangle ay may perimeter na')} $perimeter m. ${_l('What is the largest area it can have, in m²?', 'Ano ang pinakamalaking area nito, sa m²?')} ($_twoDp)',
           'answer': _dec(side * side),
           'hint': _l('Area = x(P/2 − x); set the derivative to 0.', 'Area = x(P/2 − x); gawing 0 ang derivative.'),
           'why': 'A = x(${perimeter ~/ 2} − x), A\' = ${perimeter ~/ 2} − 2x = 0  →  x = ${_dec(side)}\nA = ${_dec(side)}² = ${_dec(side * side)} m²',
@@ -242,7 +242,7 @@ Map? _optimization(int level) {
       case 1:
         final fence = _in(20, 1000), area = fence * fence / 8;
         return {
-          'q': '$fence m ${_l('of fencing encloses a rectangle along a river (no fence on the river side). What is the largest area, in m²?', 'na bakod ang ginamit sa rectangle sa tabi ng ilog (walang bakod sa gilid ng ilog). Ano ang pinakamalaking area, sa m²?')} ($_2dp)',
+          'q': '$fence m ${_l('of fencing encloses a rectangle along a river (no fence on the river side). What is the largest area, in m²?', 'na bakod ang ginamit sa rectangle sa tabi ng ilog (walang bakod sa gilid ng ilog). Ano ang pinakamalaking area, sa m²?')} ($_twoDp)',
           'answer': _dec(area),
           'hint': _l('With two sides x and one side L − 2x: A = x(L − 2x).', 'Dalawang gilid x at isang gilid L − 2x: A = x(L − 2x).'),
           'why': 'A = x($fence − 2x), A\' = $fence − 4x = 0  →  x = ${_dec(fence / 4)}\nA = ${_dec(fence / 4)} × ${_dec(fence / 2)} = ${_dec(area)} m²',
@@ -250,7 +250,7 @@ Map? _optimization(int level) {
       default:
         final s = _in(4, 300), product = s * s / 4;
         return {
-          'q': '${_l('Two positive numbers add up to', 'Ang dalawang positive na numero ay may sum na')} $s. ${_l('What is the largest possible product?', 'Ano ang pinakamalaking posibleng product?')} ($_2dp)',
+          'q': '${_l('Two positive numbers add up to', 'Ang dalawang positive na numero ay may sum na')} $s. ${_l('What is the largest possible product?', 'Ano ang pinakamalaking posibleng product?')} ($_twoDp)',
           'answer': _dec(product),
           'hint': _l('P = x(S − x); set P\' = 0.', 'P = x(S − x); gawing 0 ang P\'.'),
           'why': 'P = x($s − x), P\' = $s − 2x = 0  →  x = ${_dec(s / 2)}\nP = ${_dec(s / 2)}² = ${_dec(product)}',
@@ -260,7 +260,7 @@ Map? _optimization(int level) {
   if (_rng.nextBool()) {
     final sheet = _in(6, 120), x = sheet / 6, v = pow(sheet - 2 * x, 2) * x;
     return {
-      'q': '${_l('Squares are cut from the corners of a', 'Mga square ang ginupit sa mga sulok ng')} $sheet × $sheet cm ${_l('sheet to fold an open box. What is the largest volume, in cm³?', 'na sheet para tiklupin bilang bukas na kahon. Ano ang pinakamalaking volume, sa cm³?')} ($_2dp)',
+      'q': '${_l('Squares are cut from the corners of a', 'Mga square ang ginupit sa mga sulok ng')} $sheet × $sheet cm ${_l('sheet to fold an open box. What is the largest volume, in cm³?', 'na sheet para tiklupin bilang bukas na kahon. Ano ang pinakamalaking volume, sa cm³?')} ($_twoDp)',
       'answer': _dec(v),
       'hint': _l('V = (L − 2x)²x; the best cut is x = L/6.', 'V = (L − 2x)²x; ang pinakamainam na gupit ay x = L/6.'),
       'why': "V' = (L − 2x)(L − 6x) = 0  →  x = $sheet/6 = ${_dec(x)}\nV = (${_dec(sheet - 2 * x)})² × ${_dec(x)} = ${_dec(v)} cm³",
@@ -268,7 +268,7 @@ Map? _optimization(int level) {
   }
   final volume = _in(100, 2000), r = pow(volume / (2 * pi), 1 / 3).toDouble();
   return {
-    'q': '${_l('A closed can must hold', 'Ang saradong lata ay dapat maglaman ng')} $volume cm³. ${_l('What radius uses the least metal, in cm?', 'Anong radius ang gumagamit ng pinakakaunting metal, sa cm?')} ($_2dp)',
+    'q': '${_l('A closed can must hold', 'Ang saradong lata ay dapat maglaman ng')} $volume cm³. ${_l('What radius uses the least metal, in cm?', 'Anong radius ang gumagamit ng pinakakaunting metal, sa cm?')} ($_twoDp)',
     'answer': _dec(r),
     'hint': _l('S = 2πr² + 2V/r; S\' = 0 gives r = ∛(V / 2π).', 'S = 2πr² + 2V/r; S\' = 0 ay r = ∛(V / 2π).'),
     'why': 'r = ∛($volume / 2π) = ${_dec(r)} cm',
@@ -280,7 +280,7 @@ Map? _related(int level) {
   if (level == 1) {
     final r = _in(1, 50), dr = _in(1, 20) / 2, rate = 2 * pi * r * dr;
     return {
-      'q': '${_l('A circle\'s radius grows at', 'Ang radius ng bilog ay lumalaki ng')} ${_dec(dr)} cm/s. ${_l('How fast is the area growing when r =', 'Gaano kabilis lumalaki ang area kapag r =')} $r cm, ${_l('in cm²/s?', 'sa cm²/s?')} ($_2dp)',
+      'q': '${_l('A circle\'s radius grows at', 'Ang radius ng bilog ay lumalaki ng')} ${_dec(dr)} cm/s. ${_l('How fast is the area growing when r =', 'Gaano kabilis lumalaki ang area kapag r =')} $r cm, ${_l('in cm²/s?', 'sa cm²/s?')} ($_twoDp)',
       'answer': _dec(rate),
       'hint': 'A = πr²  →  dA/dt = 2πr · dr/dt',
       'why': '2π × $r × ${_dec(dr)} = ${_dec(rate)} cm²/s',
@@ -298,7 +298,7 @@ Map? _related(int level) {
   final ladder = _in(5, 30), x = _in(1, ladder - 1), rate = _in(1, 20) / 4, y = sqrt(ladder * ladder - x * x), down = x * rate / y;
   return {
     'q': '${_l('A', 'Ang')} $ladder-m ${_l('ladder leans on a wall. Its foot slides away at', 'na hagdan ay nakasandal sa pader. Ang paanan nito ay dumudulas palayo sa')} ${_dec(rate)} m/s. '
-        '${_l('How fast is the top sliding down when the foot is', 'Gaano kabilis bumababa ang itaas kapag ang paanan ay')} $x m ${_l('from the wall, in m/s?', 'mula sa pader, sa m/s?')} ($_2dp)',
+        '${_l('How fast is the top sliding down when the foot is', 'Gaano kabilis bumababa ang itaas kapag ang paanan ay')} $x m ${_l('from the wall, in m/s?', 'mula sa pader, sa m/s?')} ($_twoDp)',
     'answer': _dec(down),
     'hint': _l('x² + y² = L², so x·dx/dt + y·dy/dt = 0.', 'x² + y² = L², kaya x·dx/dt + y·dy/dt = 0.'),
     'why': 'y = √($ladder² − $x²) = ${_dec(y)}\ndy/dt = −$x × ${_dec(rate)} ÷ ${_dec(y)} = −${_dec(down)}  →  ${_dec(down)} m/s ${_l('down', 'pababa')}',

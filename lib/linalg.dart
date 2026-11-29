@@ -205,7 +205,7 @@ Map? _eigen(int level) {
     if (disc <= 0 || root == root.roundToDouble()) return null; // whole-number roots belong to Medium
     final l1 = (tr - root) / 2, l2 = (tr + root) / 2;
     return {
-      'q': '$ask ${_mat(m)}. $note ($_2dp)',
+      'q': '$ask ${_mat(m)}. $note ($_twoDp)',
       'answer': '${_dec(l1)}, ${_dec(l2)}',
       'check': 'set',
       'hint': '$charPoly ${_l('Use the quadratic formula on λ² − (trace)λ + det = 0.', 'Gamitin ang quadratic formula sa λ² − (trace)λ + det = 0.')}',

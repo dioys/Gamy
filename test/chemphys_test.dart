@@ -11,7 +11,7 @@ const _lessons = ['sigfigs', 'moles', 'composition', 'stoich', 'gaslaws', 'molar
   'newton', 'energy', 'momentum', 'circuits'];
 const _table = {
   'H': 1.008, 'C': 12.011, 'N': 14.007, 'O': 15.999, 'Na': 22.990, 'Mg': 24.305, 'Al': 26.982, 'P': 30.974,
-  'S': 32.06, 'Cl': 35.45, 'K': 39.098, 'Ca': 40.078, 'Fe': 55.845, 'Cu': 63.546, 'Zn': 65.38,
+  'S': 32.06, 'Cl': 35.45, 'K': 39.098, 'Ca': 40.078, 'Mn': 54.938, 'Fe': 55.845, 'Cu': 63.546, 'Zn': 65.38,
 };
 
 List<Map> _items(String topic, int level, [int n = 30]) => algebraItems([topic], level, n);

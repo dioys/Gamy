@@ -23,6 +23,7 @@ part 'chem.dart';
 part 'physics.dart';
 part 'calculus.dart';
 part 'linalg.dart';
+part 'numeric.dart';
 
 final _rng = Random();
 
@@ -91,6 +92,11 @@ final Map<String, _Pack> _packs = {
   'determinants': (find: r'\bdeterminants?\b|cofactor expansion|laplace expansion|cramer.?s rule', en: 'Determinants', fil: 'Determinants', wiki: 'Determinant', make: _determinants),
   'matinverse': (find: r'inverse (?:of (?:a |the )?)?matri(?:x|ces)|invertible matri|matrix inverse|\badjugate\b|adjoint (?:of (?:a |the )?)?matrix', en: 'Inverse of a matrix', fil: 'Inverse ng matrix', wiki: 'Invertible matrix', make: _matInverse),
   'eigen': (find: r'eigen(?:values?|vectors?)|characteristic (?:equation|polynomial)', en: 'Eigenvalues', fil: 'Eigenvalues', wiki: 'Eigenvalues and eigenvectors', make: _eigen),
+  // Numerical methods, part IV (Nov 29). The only packs a numerical methods module gets (see topicsIn).
+  'newtonraphson': (find: r"newton.raphson|newton'?s method", en: 'Newton-Raphson method', fil: 'Newton-Raphson method', wiki: "Newton's method", make: _newton),
+  'secant': (find: r'secant method', en: 'Secant method', fil: 'Secant method', wiki: 'Secant method', make: _secant),
+  'interpolation': (find: r"lagrange (?:interpolat|polynomial)|divided differences?|linear interpolation|interpolating polynomials?|newton'?s (?:forward|backward) differences?", en: 'Interpolation', fil: 'Interpolation', wiki: 'Lagrange polynomial', make: _interpolation),
+  'numint': (find: r"trapezoidal rule|simpson'?s (?:1/3 |3/8 )?rule|numerical integration", en: 'Trapezoidal and Simpson\'s rule', fil: 'Trapezoidal at Simpson\'s rule', wiki: "Simpson's rule", make: _numIntegration),
   // General chemistry (Nov 29)
   'sigfigs': (find: r'significant (?:figures|digits)|sig figs', en: 'Significant figures', fil: 'Significant figures', wiki: 'Significant figures', make: _sigfigs),
   'moles': (find: r'\bmoles?\b|molar mass|avogadro', en: 'Moles and molar mass', fil: 'Moles at molar mass', wiki: 'Mole (unit)', make: _moles),
@@ -125,8 +131,15 @@ final Map<String, _Pack> _packs = {
 };
 
 // The lessons a module teaches, in course order. None for numerical methods modules: they have their own problems.
-List<String> topicsIn(String text) =>
-    teachesNumerical(text) ? const [] : [for (final e in _packs.entries) if (teaches(text, e.value.find)) e.key];
+// A numerical methods module only gets the numerical packs (Newton-Raphson, secant...); its own methods come first.
+const _numericPacks = {'newtonraphson', 'secant', 'interpolation', 'numint'};
+List<String> topicsIn(String text) {
+  final numerical = teachesNumerical(text);
+  return [
+    for (final e in _packs.entries)
+      if ((!numerical || _numericPacks.contains(e.key)) && teaches(text, e.value.find)) e.key
+  ];
+}
 
 String _l(String en, String fil) => store.lang == 'fil' ? fil : en;
 T _pick<T>(List<T> list) => list[_rng.nextInt(list.length)];
@@ -204,6 +217,14 @@ String _times(Rat c) => c.whole ? c.show : '(${c.show})';
 // Problem solving for a module with lessons: its own worked examples first (up to half, new numbers each time),
 // then new problems for the ticked lessons.
 List<Map> packItems(String text, List<String> topics, int level, int count) {
+  // A numerical methods module: its own false position, bisection, Jacobi... problems take up to half (Nov 29).
+  if (teachesNumerical(text)) {
+    var own = const <Map>[];
+    try {
+      own = solveItems(text, count ~/ 2);
+    } catch (_) {}
+    return [...own, ...algebraItems(topics, level, count - own.length)];
+  }
   final mine = [
     for (final m in exampleItems(text).take(count ~/ 2))
       {...m, 'type': 'solve', 'part': _l('From your module', 'Mula sa module mo')}

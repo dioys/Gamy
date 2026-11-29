@@ -24,8 +24,6 @@ String? _exact(double v) {
   return null;
 }
 
-double _trig(String fn, double radians) => switch (fn) { 'sin' => sin(radians), 'cos' => cos(radians), _ => tan(radians) };
-
 // All six functions; null where one is undefined (tan 90°, csc 0°…).
 double? _six(String fn, double x) {
   final s = sin(x), c = cos(x);

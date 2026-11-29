@@ -59,8 +59,8 @@ Future<void> reportProblem(BuildContext context) async {
       );
     }),
   );
+  // Not disposed here: the dialog is still fading out and using it (Nov 29 crash). It is freed with the dialog.
   final words = details.text.trim();
-  details.dispose();
   if (send != true || picked == null || !context.mounted) return;
   await report(context, '${t(picked!)}${words.isEmpty ? '' : '\n$words'}');
 }

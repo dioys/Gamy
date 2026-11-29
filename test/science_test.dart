@@ -82,7 +82,9 @@ void main() {
   test('IV rates and body surface area', () {
     for (final m in _items('ivrate', 1)) {
       final q = m['q'] as String, n = _nums(q);
-      expect(_num(m['answer']), _near(q.contains('minutes') ? n[0] / n[1] * 60 : n[0] / n[1]), reason: q);
+      // Rounded to 1 decimal place, so up to 0.05 off (Nov 29: 50 mL over 22 hours is 2.27, answer 2.3).
+      final want = q.contains('minutes') ? n[0] / n[1] * 60 : n[0] / n[1];
+      expect(_num(m['answer']), closeTo(want, max(want * .01, .051)), reason: q);
     }
     for (final m in _items('ivrate', 2)) {
       final q = m['q'] as String, n = _nums(q), minutes = q.contains('hours') ? n[1] * 60 : n[1];

@@ -405,13 +405,13 @@ Map? _poisson(int level) {
       '${_l('per minute', 'bawat minuto')}.';
   var setup = '';
   if (level == 3) {
-    final rate = _in(1, 12), hours = _pick(const [.5, 1.5, 2.0, 2.5, 3.0, 4.0]);
+    final rate = _in(1, 20), hours = _pick(const [.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0]);
     lambda = rate * hours;
     intro = '${_l('A shop gets an average of', 'Ang tindahan ay may average na')} $rate ${_l('customers per hour', 'customer bawat oras')}. '
         '${_l('Look at a', 'Tingnan ang')} ${_dec(hours, 1)}${_l('-hour period', ' oras')}.';
     setup = 'λ = $rate × ${_dec(hours, 1)} = ${_dec(lambda, 1)}\n';
   }
-  final k = level == 2 ? _in(1, 3) : _in(0, 6), parts = [for (var i = level == 2 ? 0 : k; i <= k; i++) _poi(lambda, i)];
+  final k = level == 2 ? _in(1, 3) : _in(0, level == 3 ? 10 : 6), parts = [for (var i = level == 2 ? 0 : k; i <= k; i++) _poi(lambda, i)];
   final v = parts.reduce((a, b) => a + b);
   if (v < .02 || v > .995) return null;
   return {

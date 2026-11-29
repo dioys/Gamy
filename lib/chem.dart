@@ -6,7 +6,7 @@ part of 'algebra.dart';
 
 const _atomic = {
   'H': 1.008, 'C': 12.011, 'N': 14.007, 'O': 15.999, 'Na': 22.990, 'Mg': 24.305, 'Al': 26.982, 'P': 30.974,
-  'S': 32.06, 'Cl': 35.45, 'K': 39.098, 'Ca': 40.078, 'Fe': 55.845, 'Cu': 63.546, 'Zn': 65.38,
+  'S': 32.06, 'Cl': 35.45, 'K': 39.098, 'Ca': 40.078, 'Mn': 54.938, 'Fe': 55.845, 'Cu': 63.546, 'Zn': 65.38,
 };
 const _compounds = ['H2O', 'CO2', 'NaCl', 'C6H12O6', 'NH3', 'CH4', 'H2SO4', 'CaCO3', 'NaOH', 'HCl', 'KMnO4', 'MgO',
   'Fe2O3', 'C2H6O', 'NaHCO3', 'KCl', 'CaCl2', 'Al2O3', 'C3H8', 'CuSO4', 'ZnO', 'Na2CO3', 'KNO3', 'H3PO4', 'C12H22O11'];
@@ -99,7 +99,7 @@ Map? _moles(int level) {
             'why': 'M($shown) = ${_dec(mm, 2)} g/mol\n${_dec(grams, 1)} ÷ ${_dec(mm, 2)} = ${_dec(mol, 4)} mol',
           }
         : {
-            'q': '${_l('What is the mass of', 'Ano ang mass ng')} ${_dec(mol, 3)} mol ${_l('of', 'ng')} $shown, ${_l('in grams?', 'sa gramo?')} ($_2dp)',
+            'q': '${_l('What is the mass of', 'Ano ang mass ng')} ${_dec(mol, 3)} mol ${_l('of', 'ng')} $shown, ${_l('in grams?', 'sa gramo?')} ($_twoDp)',
             'answer': _dec(double.parse(_dec(mol, 3)) * mm),
             'hint': 'm = n × M',
             'why': 'M($shown) = ${_dec(mm, 2)} g/mol\n${_dec(mol, 3)} × ${_dec(mm, 2)} = ${_dec(double.parse(_dec(mol, 3)) * mm)} g',
@@ -143,7 +143,7 @@ Map? _composition(int level) {
     final part = _atomic[el]! * atoms[el]!, pct = part / mm * 100;
     if (level == 1) {
       return {
-        'q': '${_l('What is the percent by mass of', 'Ano ang percent by mass ng')} $el ${_l('in', 'sa')} ${_chem(f)}? ($_2dp)',
+        'q': '${_l('What is the percent by mass of', 'Ano ang percent by mass ng')} $el ${_l('in', 'sa')} ${_chem(f)}? ($_twoDp)',
         'answer': _dec(pct),
         'hint': _l('% = (atomic mass × number of atoms) ÷ molar mass × 100.', '% = (atomic mass × dami ng atoms) ÷ molar mass × 100.'),
         'why': '${atoms[el]} × ${_dec(_atomic[el]!, 3)} = ${_dec(part, 3)}\n${_dec(part, 3)} ÷ ${_dec(mm, 3)} × 100 = ${_dec(pct)}%',
@@ -151,7 +151,7 @@ Map? _composition(int level) {
     }
     final grams = _in(5, 500) * 1.0, mass = grams * part / mm;
     return {
-      'q': '${_l('How many grams of', 'Ilang gramo ng')} $el ${_l('are in', 'ang nasa')} ${_dec(grams)} g ${_l('of', 'ng')} ${_chem(f)}? ($_2dp)',
+      'q': '${_l('How many grams of', 'Ilang gramo ng')} $el ${_l('are in', 'ang nasa')} ${_dec(grams)} g ${_l('of', 'ng')} ${_chem(f)}? ($_twoDp)',
       'answer': _dec(mass),
       'hint': _l('Mass of element = mass of compound × its mass fraction.', 'Mass ng element = mass ng compound × mass fraction nito.'),
       'why': '${_l('Fraction', 'Fraction')} = ${_dec(part, 3)} ÷ ${_dec(mm, 3)} = ${_dec(part / mm, 4)}\n${_dec(grams)} × ${_dec(part / mm, 4)} = ${_dec(mass)} g',
@@ -205,7 +205,7 @@ Map? _stoich(int level) {
   if (level == 1) {
     final mol = _in(1, 200) / 10, v = mol * cb / ca;
     return {
-      'q': '$eq. ${_l('How many moles of', 'Ilang moles ng')} ${_chem(b)} ${_l('come from', 'ang galing sa')} ${_dec(mol, 1)} mol ${_l('of', 'ng')} ${_chem(a)}? ($_2dp)',
+      'q': '$eq. ${_l('How many moles of', 'Ilang moles ng')} ${_chem(b)} ${_l('come from', 'ang galing sa')} ${_dec(mol, 1)} mol ${_l('of', 'ng')} ${_chem(a)}? ($_twoDp)',
       'answer': _dec(v),
       'hint': _l('Use the mole ratio from the coefficients.', 'Gamitin ang mole ratio mula sa coefficients.'),
       'why': '${_dec(mol, 1)} × $cb/$ca = ${_dec(v)} mol',
@@ -214,7 +214,7 @@ Map? _stoich(int level) {
   if (level == 2) {
     final grams = _in(1, 500) * 1.0, v = grams / _molar(a) * cb / ca * _molar(b);
     return {
-      'q': '$eq. ${_l('How many grams of', 'Ilang gramo ng')} ${_chem(b)} ${_l('come from', 'ang galing sa')} ${_dec(grams)} g ${_l('of', 'ng')} ${_chem(a)}? ($_2dp)',
+      'q': '$eq. ${_l('How many grams of', 'Ilang gramo ng')} ${_chem(b)} ${_l('come from', 'ang galing sa')} ${_dec(grams)} g ${_l('of', 'ng')} ${_chem(a)}? ($_twoDp)',
       'answer': _dec(v),
       'hint': _l('Grams A → moles A → moles B (ratio) → grams B.', 'Gramo A → moles A → moles B (ratio) → gramo B.'),
       'why': '${_dec(grams)} ÷ ${_dec(_molar(a), 2)} = ${_dec(grams / _molar(a), 4)} mol\n× $cb/$ca = ${_dec(grams / _molar(a) * cb / ca, 4)} mol ${_chem(b)}\n'
@@ -229,7 +229,7 @@ Map? _stoich(int level) {
   final product = runs * cb * _molar(b), yieldAsk = _rng.nextBool(), actual = product * _in(50, 98) / 100;
   return {
     'q': '$eq. ${_dec(g1)} g ${_l('of', 'ng')} ${_chem(r1)} ${_l('reacts with', 'ay nag-react sa')} ${_dec(g2)} g ${_l('of', 'ng')} ${_chem(r2)}. '
-        '${yieldAsk ? '${_l('If', 'Kung')} ${_dec(actual)} g ${_l('of', 'ng')} ${_chem(b)} ${_l('is collected, what is the percent yield?', 'ang nakuha, ano ang percent yield?')}' : '${_l('How many grams of', 'Ilang gramo ng')} ${_chem(b)} ${_l('can form?', 'ang mabubuo?')}'} ($_2dp)',
+        '${yieldAsk ? '${_l('If', 'Kung')} ${_dec(actual)} g ${_l('of', 'ng')} ${_chem(b)} ${_l('is collected, what is the percent yield?', 'ang nakuha, ano ang percent yield?')}' : '${_l('How many grams of', 'Ilang gramo ng')} ${_chem(b)} ${_l('can form?', 'ang mabubuo?')}'} ($_twoDp)',
     'answer': _dec(yieldAsk ? actual / product * 100 : product),
     'hint': _l('Find the limiting reactant (fewest "reaction runs": moles ÷ coefficient), then go to the product.',
         'Hanapin ang limiting reactant (pinakakaunting "reaction runs": moles ÷ coefficient), tapos papunta sa product.'),
@@ -251,7 +251,7 @@ Map? _gasLaws(int level) {
         final p2 = _in(50, 300) / 100, v2 = p1 * v1 / p2;
         return {
           'q': '${_l('A gas fills', 'Ang gas ay pumupuno ng')} ${_dec(v1, 1)} L ${_l('at', 'sa')} ${_dec(p1)} atm. ${_l('What is its volume at', 'Ano ang volume nito sa')} ${_dec(p2)} atm '
-              '${_l('(same temperature)?', '(parehong temperatura)?')} ($_2dp)',
+              '${_l('(same temperature)?', '(parehong temperatura)?')} ($_twoDp)',
           'answer': _dec(v2),
           'hint': "Boyle's law: P₁V₁ = P₂V₂",
           'why': '${_dec(p1)} × ${_dec(v1, 1)} ÷ ${_dec(p2)} = ${_dec(v2)} L',
@@ -261,7 +261,7 @@ Map? _gasLaws(int level) {
         if (t2c == t1c) return null;
         return {
           'q': '${_l('A gas fills', 'Ang gas ay pumupuno ng')} ${_dec(v1, 1)} L ${_l('at', 'sa')} $t1c°C. ${_l('What is its volume at', 'Ano ang volume nito sa')} $t2c°C '
-              '${_l('(same pressure)?', '(parehong pressure)?')} ($_2dp)',
+              '${_l('(same pressure)?', '(parehong pressure)?')} ($_twoDp)',
           'answer': _dec(v2),
           'hint': "Charles's law: V₁/T₁ = V₂/T₂, with T in kelvin (°C + 273.15)",
           'why': 'T₁ = ${_dec(t1)} K, T₂ = ${_dec(t2c + 273.15)} K\nV₂ = ${_dec(v1, 1)} × ${_dec(t2c + 273.15)} ÷ ${_dec(t1)} = ${_dec(v2)} L',
@@ -270,7 +270,7 @@ Map? _gasLaws(int level) {
         final t2c = _in(-20, 200), p2 = p1 * (t2c + 273.15) / t1;
         if (t2c == t1c) return null;
         return {
-          'q': '${_l('A sealed gas is at', 'Ang nakasarang gas ay nasa')} ${_dec(p1)} atm ${_l('and', 'at')} $t1c°C. ${_l('What is its pressure at', 'Ano ang pressure nito sa')} $t2c°C? ($_2dp)',
+          'q': '${_l('A sealed gas is at', 'Ang nakasarang gas ay nasa')} ${_dec(p1)} atm ${_l('and', 'at')} $t1c°C. ${_l('What is its pressure at', 'Ano ang pressure nito sa')} $t2c°C? ($_twoDp)',
           'answer': _dec(p2),
           'hint': "Gay-Lussac's law: P₁/T₁ = P₂/T₂, with T in kelvin",
           'why': 'P₂ = ${_dec(p1)} × ${_dec(t2c + 273.15)} ÷ ${_dec(t1)} = ${_dec(p2)} atm',
@@ -281,7 +281,7 @@ Map? _gasLaws(int level) {
     final p2 = _in(50, 300) / 100, t2c = _in(-20, 150), v2 = p1 * v1 * (t2c + 273.15) / (t1 * p2);
     return {
       'q': '${_l('A gas fills', 'Ang gas ay pumupuno ng')} ${_dec(v1, 1)} L ${_l('at', 'sa')} ${_dec(p1)} atm ${_l('and', 'at')} $t1c°C. ${_l('What is its volume at', 'Ano ang volume nito sa')} '
-          '${_dec(p2)} atm ${_l('and', 'at')} $t2c°C? ($_2dp)',
+          '${_dec(p2)} atm ${_l('and', 'at')} $t2c°C? ($_twoDp)',
       'answer': _dec(v2),
       'hint': 'Combined gas law: P₁V₁/T₁ = P₂V₂/T₂ (T in kelvin)',
       'why': 'V₂ = ${_dec(p1)} × ${_dec(v1, 1)} × ${_dec(t2c + 273.15)} ÷ (${_dec(t1)} × ${_dec(p2)}) = ${_dec(v2)} L',
@@ -293,7 +293,7 @@ Map? _gasLaws(int level) {
     case 0:
       final v = n * r * t1 / p1;
       return {
-        'q': '${_l('What volume does', 'Anong volume ang')} ${_dec(n)} mol ${_l('of gas fill at', 'na gas sa')} ${_dec(p1)} atm ${_l('and', 'at')} $t1c°C? (R = 0.08206 L·atm/mol·K, $_2dp)',
+        'q': '${_l('What volume does', 'Anong volume ang')} ${_dec(n)} mol ${_l('of gas fill at', 'na gas sa')} ${_dec(p1)} atm ${_l('and', 'at')} $t1c°C? (R = 0.08206 L·atm/mol·K, $_twoDp)',
         'answer': _dec(v),
         'hint': 'PV = nRT',
         'why': 'V = nRT/P = ${_dec(n)} × 0.08206 × ${_dec(t1)} ÷ ${_dec(p1)} = ${_dec(v)} L',
@@ -309,7 +309,7 @@ Map? _gasLaws(int level) {
     default:
       final gas = _pick(const ['O2', 'N2', 'CO2', 'CH4', 'NH3', 'H2']), grams = p1 * v1 / (r * t1) * _molar(gas);
       return {
-        'q': '${_l('What mass of', 'Anong mass ng')} ${_chem(gas)} ${_l('fills', 'ang pumupuno ng')} ${_dec(v1, 1)} L ${_l('at', 'sa')} ${_dec(p1)} atm ${_l('and', 'at')} $t1c°C? (R = 0.08206 L·atm/mol·K, $_2dp)',
+        'q': '${_l('What mass of', 'Anong mass ng')} ${_chem(gas)} ${_l('fills', 'ang pumupuno ng')} ${_dec(v1, 1)} L ${_l('at', 'sa')} ${_dec(p1)} atm ${_l('and', 'at')} $t1c°C? (R = 0.08206 L·atm/mol·K, $_twoDp)',
         'answer': _dec(grams),
         'hint': _l('n = PV/RT, then grams = n × molar mass.', 'n = PV/RT, tapos gramo = n × molar mass.'),
         'why': 'n = ${_dec(p1)} × ${_dec(v1, 1)} ÷ (0.08206 × ${_dec(t1)}) = ${_dec(p1 * v1 / (r * t1), 4)} mol\n× ${_dec(_molar(gas), 2)} = ${_dec(grams)} g',
@@ -333,7 +333,7 @@ Map? _molarity(int level) {
   if (level == 2) {
     final m = _in(1, 300) / 100, ml = _in(5, 200) * 10, grams = m * ml / 1000 * mm;
     return {
-      'q': '${_l('How many grams of', 'Ilang gramo ng')} ${_chem(f)} ${_l('are needed to make', 'ang kailangan para makagawa ng')} $ml mL ${_l('of a', 'ng')} ${_dec(m)} M ${_l('solution?', 'na solution?')} ($_2dp)',
+      'q': '${_l('How many grams of', 'Ilang gramo ng')} ${_chem(f)} ${_l('are needed to make', 'ang kailangan para makagawa ng')} $ml mL ${_l('of a', 'ng')} ${_dec(m)} M ${_l('solution?', 'na solution?')} ($_twoDp)',
       'answer': _dec(grams),
       'hint': _l('moles = M × L; grams = moles × molar mass.', 'moles = M × L; gramo = moles × molar mass.'),
       'why': '${_dec(m)} × ${_dec(ml / 1000, 3)} = ${_dec(m * ml / 1000, 4)} mol\n× ${_dec(mm, 2)} = ${_dec(grams)} g',
@@ -342,7 +342,7 @@ Map? _molarity(int level) {
   if (_rng.nextBool()) {
     final m1 = _in(10, 180) / 10, m2 = _in(1, (m1 * 10).floor() - 1) / 10, v2 = _in(5, 100) * 10, v1 = m2 * v2 / m1;
     return {
-      'q': '${_l('How many mL of', 'Ilang mL ng')} ${_dec(m1, 1)} M ${_chem(f)} ${_l('are needed to make', 'ang kailangan para makagawa ng')} $v2 mL ${_l('of', 'ng')} ${_dec(m2, 1)} M? ($_2dp)',
+      'q': '${_l('How many mL of', 'Ilang mL ng')} ${_dec(m1, 1)} M ${_chem(f)} ${_l('are needed to make', 'ang kailangan para makagawa ng')} $v2 mL ${_l('of', 'ng')} ${_dec(m2, 1)} M? ($_twoDp)',
       'answer': _dec(v1),
       'hint': 'M₁V₁ = M₂V₂',
       'why': 'V₁ = ${_dec(m2, 1)} × $v2 ÷ ${_dec(m1, 1)} = ${_dec(v1)} mL',
@@ -367,7 +367,7 @@ Map? _ph(int level) {
     if (_rng.nextBool()) {
       final ph = -log(c) / ln10;
       return {
-        'q': '[H⁺] = $cText M. ${_l('What is the pH?', 'Ano ang pH?')} ($_2dp)',
+        'q': '[H⁺] = $cText M. ${_l('What is the pH?', 'Ano ang pH?')} ($_twoDp)',
         'answer': _dec(ph),
         'hint': 'pH = −log[H⁺]',
         'why': '−log($cText) = ${_dec(ph)}',
@@ -385,8 +385,8 @@ Map? _ph(int level) {
     final strongBase = _rng.nextBool(), poh = -log(c) / ln10, ph = 14 - poh;
     return {
       'q': strongBase
-          ? '${_l('What is the pH of a', 'Ano ang pH ng')} $cText M NaOH ${_l('solution?', 'na solution?')} ($_2dp)'
-          : '[OH⁻] = $cText M. ${_l('What is the pH?', 'Ano ang pH?')} ($_2dp)',
+          ? '${_l('What is the pH of a', 'Ano ang pH ng')} $cText M NaOH ${_l('solution?', 'na solution?')} ($_twoDp)'
+          : '[OH⁻] = $cText M. ${_l('What is the pH?', 'Ano ang pH?')} ($_twoDp)',
       'answer': _dec(ph),
       'hint': 'pOH = −log[OH⁻];  pH = 14 − pOH',
       'why': '${strongBase ? '[OH⁻] = $cText M (NaOH ${_l('fully dissociates', 'buong naghihiwalay')})\n' : ''}pOH = ${_dec(poh)}\npH = 14 − ${_dec(poh)} = ${_dec(ph)}',
@@ -394,7 +394,7 @@ Map? _ph(int level) {
   }
   final ka = _in(10, 99) / 10 * pow(10, -_in(3, 7)), conc = _in(1, 100) / 100, h = sqrt(ka * conc), ph = -log(h) / ln10;
   return {
-    'q': '${_l('A weak acid has Ka =', 'Ang weak acid ay may Ka =')} ${_sci(ka, 2)}. ${_l('What is the pH of a', 'Ano ang pH ng')} ${_dec(conc)} M ${_l('solution? (use [H⁺] ≈ √(Ka × C))', 'na solution? (gamitin ang [H⁺] ≈ √(Ka × C))')} ($_2dp)',
+    'q': '${_l('A weak acid has Ka =', 'Ang weak acid ay may Ka =')} ${_sci(ka, 2)}. ${_l('What is the pH of a', 'Ano ang pH ng')} ${_dec(conc)} M ${_l('solution? (use [H⁺] ≈ √(Ka × C))', 'na solution? (gamitin ang [H⁺] ≈ √(Ka × C))')} ($_twoDp)',
     'answer': _dec(ph),
     'hint': '[H⁺] ≈ √(Ka × C);  pH = −log[H⁺]',
     'why': '[H⁺] = √(${_sci(ka, 2)} × ${_dec(conc)}) = ${_sci(h, 3)}\npH = ${_dec(ph)}',
